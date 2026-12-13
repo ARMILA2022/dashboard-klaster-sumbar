@@ -28,21 +28,28 @@ TILE_URL = ("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/"
 TILE_ATTR = "Tiles &copy; Esri"
 
 BERANDA = "beranda"
-# kode halaman: (ikon, judul, deskripsi, warna utama, warna lembut)
+# kode halaman: (ikon, judul, deskripsi, warna gradasi 1, warna gradasi 2, warna lembut)
 MENU = {
     "peta": ("🗺️", "Peta Klaster", "Sebaran klaster tiap wilayah pada peta interaktif.",
-             "#6366F1", "#EEF2FF"),
+             "#4F46E5", "#8B5CF6", "#EEF2FF"),
     "profil": ("📊", "Profil Klaster", "Radar dan peta panas ciri tiap klaster.",
-               "#EC4899", "#FCE7F3"),
+               "#EC4899", "#F43F5E", "#FCE7F3"),
     "pca": ("🔵", "Visualisasi PCA", "Posisi wilayah pada dua komponen utama.",
-            "#F59E0B", "#FEF3C7"),
+            "#F59E0B", "#F97316", "#FEF3C7"),
     "dbi": ("📉", "Evaluasi DBI", "Penentuan jumlah klaster terbaik.",
-            "#10B981", "#D1FAE5"),
+            "#10B981", "#0D9488", "#D1FAE5"),
     "data": ("📋", "Data", "Tabel lengkap dan unduh hasil klaster.",
-             "#06B6D4", "#CFFAFE"),
+             "#0EA5E9", "#3B82F6", "#E0F2FE"),
 }
 
 CFG = {"displayModeBar": False}   # sembunyikan toolbar Plotly
+
+
+def hex_rgba(h, a):
+    h = h.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({r},{g},{b},{a})"
+
 
 # ================================================================== STYLE
 st.markdown(
@@ -53,8 +60,8 @@ st.markdown(
     }
     .stApp {
         background:
-            radial-gradient(circle at 8% 0%, #E0E7FF 0, transparent 38%),
-            radial-gradient(circle at 100% 15%, #FCE7F3 0, transparent 34%),
+            radial-gradient(circle at 0% 0%, #EDE9FE 0, transparent 40%),
+            radial-gradient(circle at 100% 30%, #FFE4E6 0, transparent 36%),
             #F8FAFC;
     }
     header[data-testid="stHeader"] {background: transparent;}
@@ -67,45 +74,57 @@ st.markdown(
     div[data-testid="collapsedControl"],
     button[data-testid="stSidebarCollapseButton"] {display: none !important;}
 
-    /* ---------- Beranda ---------- */
-    .home-c {text-align:center; padding:34px 0 8px 0;}
-    .hero-tag {color:#6366F1; font-size:.8rem; font-weight:700; letter-spacing:.18em;
+    /* ---------- Banner Beranda ---------- */
+    .hero-box {
+        position:relative; overflow:hidden; text-align:center;
+        background: linear-gradient(120deg, #4338CA 0%, #7C3AED 45%, #DB2777 100%);
+        border-radius:30px; padding:54px 30px 46px 30px; margin-bottom:36px;
+        box-shadow:0 22px 50px rgba(79,70,229,.38);
+    }
+    .hero-box::before {content:""; position:absolute; right:-80px; top:-100px;
+        width:340px; height:340px; border-radius:50%; background:rgba(255,255,255,.10);}
+    .hero-box::after {content:""; position:absolute; left:-90px; bottom:-130px;
+        width:320px; height:320px; border-radius:50%; background:rgba(255,255,255,.08);}
+    .hero-box > * {position:relative; z-index:1;}
+    .hero-tag {color:#FDE68A; font-size:.8rem; font-weight:700; letter-spacing:.2em;
         margin-bottom:16px;}
-    .hero-h {color:#1E1B4B; font-size:3.3rem; font-weight:800; line-height:1.12;
+    .hero-h {color:#FFFFFF; font-size:3.3rem; font-weight:800; line-height:1.12;
         margin:0 0 18px 0; padding:0;}
-    .grad {background:linear-gradient(90deg,#4F46E5,#EC4899);
+    .grad {background:linear-gradient(90deg,#FDE68A,#FBCFE8);
         -webkit-background-clip:text; background-clip:text;
         -webkit-text-fill-color:transparent; color:transparent;}
-    .hero-p {color:#475569; font-size:1.05rem; line-height:1.7;
-        max-width:640px; margin:0 auto 28px auto;}
-    .stats {display:inline-flex; background:#fff; border:1px solid #E5EAF0;
-        border-radius:18px; box-shadow:0 4px 18px rgba(30,27,75,.07); margin-bottom:38px;}
-    .stat {padding:14px 34px; border-right:1px solid #EEF2F6;}
+    .hero-p {color:rgba(255,255,255,.9); font-size:1.05rem; line-height:1.7;
+        max-width:640px; margin:0 auto 30px auto;}
+    .stats {display:inline-flex; background:rgba(255,255,255,.14);
+        border:1px solid rgba(255,255,255,.30); border-radius:20px;
+        backdrop-filter: blur(8px);}
+    .stat {padding:14px 36px; border-right:1px solid rgba(255,255,255,.25);}
     .stat:last-child {border-right:none;}
-    .hs-v {color:#1E1B4B; font-size:1.9rem; font-weight:700; line-height:1.1;}
-    .hs-l {color:#64748B; font-size:.78rem; margin-top:2px;}
-    .menu-t {text-align:center; color:#94A3B8; font-size:.78rem; font-weight:700;
-        letter-spacing:.16em; text-transform:uppercase; margin-bottom:14px;}
+    .hs-v {color:#FFFFFF; font-size:1.9rem; font-weight:700; line-height:1.1;}
+    .hs-l {color:rgba(255,255,255,.82); font-size:.78rem; margin-top:2px;}
+
+    .menu-t {text-align:center; color:#7C3AED; font-size:.8rem; font-weight:700;
+        letter-spacing:.18em; text-transform:uppercase; margin-bottom:16px;}
     .foot {text-align:center; color:#94A3B8; font-size:.78rem; margin-top:34px;}
 
     /* ---------- Kartu menu ---------- */
-    .nav-ic {width:56px; height:56px; border-radius:18px; display:grid; place-items:center;
-        font-size:1.7rem; margin-bottom:14px; background:var(--soft);}
+    .nav-ic {width:58px; height:58px; border-radius:18px; display:grid; place-items:center;
+        font-size:1.75rem; margin-bottom:14px; background:var(--soft);}
     .nav-t {color:#1E1B4B; font-weight:700; font-size:1.05rem; margin:0;}
     .nav-d {color:#64748B; font-size:.82rem; margin:4px 0 14px 0; min-height:3.9em; line-height:1.5;}
     div[class*="st-key-card_nav"] {transition: transform .18s ease, box-shadow .18s ease;}
-    div[class*="st-key-card_nav"]:hover {
-        transform: translateY(-5px); box-shadow:0 14px 30px rgba(30,27,75,.14);
-    }
+    div[class*="st-key-card_nav"]:hover {transform: translateY(-5px);}
 
-    /* ---------- Judul halaman detail ---------- */
-    .ph-t {color:#1E1B4B; font-size:1.9rem; font-weight:800; line-height:1.2; margin:0;}
-    .ph-s {color:#64748B; font-size:.95rem; margin:2px 0 18px 0;}
+    /* ---------- Banner halaman detail ---------- */
+    .ph {border-radius:22px; padding:22px 30px; margin:8px 0 18px 0;
+        box-shadow:0 12px 28px rgba(30,27,75,.16);}
+    .ph-t {color:#FFFFFF; font-size:1.8rem; font-weight:800; line-height:1.2;}
+    .ph-s {color:rgba(255,255,255,.9); font-size:.95rem; margin-top:3px;}
 
     /* ---------- Kartu umum ---------- */
     div[class*="st-key-card_"] {
-        background:#fff !important; border:1px solid #E5EAF0 !important;
-        border-radius:20px !important; box-shadow:0 4px 18px rgba(30,27,75,.06);
+        background:#fff !important; border:1px solid #E8EAF3 !important;
+        border-radius:20px !important; box-shadow:0 4px 18px rgba(30,27,75,.07);
         padding:12px 14px;
     }
     .ct {color:#1E1B4B; font-weight:700; font-size:1.02rem; margin:0;}
@@ -113,7 +132,7 @@ st.markdown(
 
     /* ---------- Tombol ---------- */
     div.stButton > button {border-radius:12px; font-weight:600; padding:.5rem 1.2rem;}
-    div.stButton > button:hover {border-color:#6366F1; color:#4F46E5;}
+    div.stButton > button:hover {border-color:#7C3AED; color:#6D28D9;}
 
     /* ---------- Ciri klaster ---------- */
     .cr {border-left:5px solid var(--acc); background:#F8FAFC; border-radius:12px;
@@ -134,6 +153,22 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+# CSS per kartu menu: tombol dan bayangan mengikuti warna masing-masing menu
+css_menu = ""
+for _kode, (_i, _n, _d, _c1, _c2, _s) in MENU.items():
+    css_menu += f"""
+    div[class*="st-key-card_nav_{_kode}"]:hover {{
+        box-shadow: 0 18px 36px {hex_rgba(_c1, .32)};
+    }}
+    div[class*="st-key-go_{_kode}"] button {{
+        background: linear-gradient(90deg, {_c1}, {_c2}); border: none;
+        box-shadow: 0 6px 14px {hex_rgba(_c1, .32)};
+    }}
+    div[class*="st-key-go_{_kode}"] button p {{color:#FFFFFF !important;}}
+    div[class*="st-key-go_{_kode}"] button:hover {{filter: brightness(1.08);}}
+    """
+st.markdown(f"<style>{css_menu}</style>", unsafe_allow_html=True)
 
 
 # ================================================================== DATA
@@ -189,9 +224,13 @@ def pindah(h):
     st.session_state["halaman"] = h
 
 
-def header_halaman(teks, sub):
+def header_halaman(kode, teks, sub):
+    c1, c2 = MENU[kode][3], MENU[kode][4]
     st.button("← Menu utama", on_click=pindah, args=(BERANDA,))
-    st.markdown(f'<p class="ph-t">{teks}</p><p class="ph-s">{sub}</p>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="ph" style="background:linear-gradient(110deg,{c1},{c2})">'
+        f'<div class="ph-t">{teks}</div><div class="ph-s">{sub}</div></div>',
+        unsafe_allow_html=True)
 
 
 def rapikan(fig, tinggi):
@@ -312,8 +351,8 @@ def fig_pca(tinggi):
 
 def fig_dbi(tinggi):
     fig = px.area(dbi, x="K", y="DBI", markers=True)
-    fig.update_traces(line=dict(color="#6366F1", width=3),
-                      fillcolor="rgba(99,102,241,.14)", marker=dict(size=8))
+    fig.update_traces(line=dict(color="#7C3AED", width=3),
+                      fillcolor="rgba(124,58,237,.14)", marker=dict(size=8))
     fig.add_scatter(
         x=[k_opt], y=[float(dbi.loc[dbi["K"] == k_opt, "DBI"].iloc[0])],
         mode="markers", marker=dict(size=16, color="#F59E0B",
@@ -367,12 +406,12 @@ if halaman == BERANDA:
     dbi_txt = f"{dbi_k:.4f}".replace(".", ",")
     st.markdown(
         f"""
-        <div class="home-c">
+        <div class="hero-box">
             <div class="hero-tag">DASHBOARD ANALISIS</div>
             <h1 class="hero-h">Klasterisasi Kabupaten/Kota<br>
                 <span class="grad">Sumatera Barat</span></h1>
-            <p class="hero-p">Pengelompokan {len(klaster)} wilayah berdasarkan indikator
-            sosial-ekonomi rata-rata 2021–2025 dengan metode K-Means.</p>
+            <div class="hero-p">Pengelompokan {len(klaster)} wilayah berdasarkan indikator
+            sosial-ekonomi rata-rata 2021–2025 dengan metode K-Means.</div>
             <div class="stats">
                 <div class="stat"><div class="hs-v">{len(klaster)}</div>
                     <div class="hs-l">Wilayah</div></div>
@@ -387,7 +426,7 @@ if halaman == BERANDA:
         unsafe_allow_html=True,
     )
     cols = st.columns(len(MENU), gap="medium")
-    for col, (kode, (ikon, nama, desk, acc, soft)) in zip(cols, MENU.items()):
+    for col, (kode, (ikon, nama, desk, c1, c2, soft)) in zip(cols, MENU.items()):
         with col:
             with kartu(f"nav_{kode}"):
                 st.markdown(
@@ -401,7 +440,8 @@ if halaman == BERANDA:
 
 # ================================================================== PETA
 elif halaman == "peta":
-    header_halaman("Peta Klaster", f"Sebaran {len(klaster)} wilayah ke dalam {k} klaster")
+    header_halaman("peta", "Peta Klaster",
+                   f"Sebaran {len(klaster)} wilayah ke dalam {k} klaster")
     peringatan_peta()
     kiri, kanan = st.columns([7, 3], gap="large")
     with kiri:
@@ -417,7 +457,7 @@ elif halaman == "peta":
 
 # ================================================================== PROFIL
 elif halaman == "profil":
-    header_halaman("Profil Klaster", "Karakteristik indikator pada tiap klaster")
+    header_halaman("profil", "Profil Klaster", "Karakteristik indikator pada tiap klaster")
     a, b_ = st.columns(2, gap="large")
     with a:
         with kartu("radar"):
@@ -436,7 +476,7 @@ elif halaman == "profil":
 # ================================================================== PCA
 elif halaman == "pca":
     header_halaman(
-        "Visualisasi PCA",
+        "pca", "Visualisasi PCA",
         f"PC1 menjelaskan {var['PC1'].iloc[0]:.2f}% dan PC2 {var['PC2'].iloc[0]:.2f}% varians")
     with kartu("pca"):
         st.plotly_chart(fig_pca(600), use_container_width=True, config=CFG)
@@ -444,7 +484,7 @@ elif halaman == "pca":
 # ================================================================== DBI
 elif halaman == "dbi":
     header_halaman(
-        "Evaluasi DBI",
+        "dbi", "Evaluasi DBI",
         f"K optimal = {k_opt} dengan DBI terkecil "
         f"{float(dbi['DBI'].min()):.4f}".replace(".", ","))
     kiri, kanan = st.columns([2, 1], gap="large")
@@ -459,7 +499,8 @@ elif halaman == "dbi":
 
 # ================================================================== DATA
 else:
-    header_halaman("Data Hasil Klaster", "Nilai indikator tiap wilayah beserta klasternya")
+    header_halaman("data", "Data Hasil Klaster",
+                   "Nilai indikator tiap wilayah beserta klasternya")
     with kartu("data"):
         pilih = st.multiselect("Filter klaster", list(range(1, k + 1)),
                                default=list(range(1, k + 1)),
