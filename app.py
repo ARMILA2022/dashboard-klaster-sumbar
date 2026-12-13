@@ -342,9 +342,9 @@ urut = list(gz.mean(axis=1).sort_values(ascending=False).index)   # terbaik -> t
 nama_klaster = {}
 for i, c in enumerate(urut):
     if i == 0:
-        nama_klaster[int(c)] = "Paling maju"
+        nama_klaster[int(c)] = "Tinggi"
     elif i == len(urut) - 1:
-        nama_klaster[int(c)] = "Paling tertinggal"
+        nama_klaster[int(c)] = "Rendah"
     else:
         nama_klaster[int(c)] = "Menengah" if len(urut) == 3 else f"Menengah {i}"
 label_k = {c: f"Klaster {c} · {nama_klaster[c]}" for c in nama_klaster}
