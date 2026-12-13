@@ -4,9 +4,10 @@ import geopandas as gpd
 import folium
 import streamlit as st
 import plotly.express as px
+import plotly.graph_objects as go
 from streamlit_folium import st_folium
 
-JUDUL_DASHBOARD = "Dashboard Klasterisasi Sosial Ekonomi Provinsi Sumbar Tahun 2021–2025"
+LABEL_DASHBOARD = "Dashboard 2021–2025"
 
 st.set_page_config(
     page_title="Klasterisasi Sosial Ekonomi Sumbar 2021–2025",
@@ -183,6 +184,23 @@ st.markdown(
     .tag-dn {background:#ECEDF1; color:#475569;}
     .dot {width:11px; height:11px; border-radius:50%; background:var(--acc); flex:none;}
 
+    /* ---------- Halaman Profil ---------- */
+    .how {background:#FFF8E8; border:1px solid #F1DFAE; border-left:5px solid #E0A93B;
+        border-radius:10px; padding:12px 16px; margin-bottom:16px;
+        font-size:.88rem; line-height:1.6; color:#3B3320;}
+    .pk {background:#fff; border:1px solid #E3E5EB; border-top:5px solid var(--acc);
+        border-radius:14px; padding:14px 16px; height:100%;
+        box-shadow:0 2px 10px rgba(28,26,29,.05);}
+    .pk-h {display:flex; align-items:center; gap:8px; color:#5C5A60;
+        font-size:.82rem; font-weight:600;}
+    .pk-n {font-family:"Bricolage Grotesque", sans-serif; font-size:1.5rem;
+        font-weight:800; color:#1C1A1D; line-height:1.15; margin:4px 0 2px 0;}
+    .pk-m {font-size:.8rem; color:#7A7880; margin-bottom:10px;}
+    .pk-r {font-size:.82rem; color:#1C1A1D; line-height:1.5; margin-top:6px;}
+    .pk-r span {display:block; font-size:.72rem; font-weight:700; color:#7A7880;}
+    .pk-a {font-size:.74rem; color:#7A7880; margin-top:10px; line-height:1.5;
+        border-top:1px dashed #E3E5EB; padding-top:8px;}
+
     iframe {border-radius:12px;}
     h2, h3, h4 {color:#1C1A1D;}
     </style>
@@ -274,7 +292,6 @@ if "halaman" not in st.session_state:
 halaman = st.session_state["halaman"]
 
 klaster = lab[f"K={k}"]
-peta_warna = {f"Klaster {c}": WARNA[c - 1] for c in range(1, k + 1)}
 
 # ================================================================== OLAH PROFIL
 profil_num = ind.groupby(klaster).mean()
@@ -284,9 +301,39 @@ for c in zc.index:
     s = zc.loc[c].sort_values()
     ciri[int(c)] = (list(s.index[-2:][::-1]), list(s.index[:2]))
 
-z_lab = zc.copy()
-z_lab.index = [f"Klaster {int(i)}" for i in z_lab.index]
-z_lab.index.name = "Klaster"
+# ---- skor kondisi: positif = lebih baik (indikator "buruk" dibalik tandanya) ----
+INDIKATOR = {
+    "Kemiskinan": "Kemiskinan", "PDRB": "PDRB", "TPT": "Pengangguran (TPT)",
+    "Gini": "Ketimpangan (Gini)", "UHH": "Umur Harapan Hidup",
+    "HLS": "Harapan Lama Sekolah", "RLS": "Rata-rata Lama Sekolah",
+    "Pengeluaran": "Pengeluaran per Kapita", "Laju": "Laju Pertumbuhan",
+}
+BURUK = {"Kemiskinan", "TPT", "Gini"}          # makin tinggi makin tidak baik
+
+
+def label_ind(x):
+    return INDIKATOR.get(x, x)
+
+
+gz = zc * pd.Series({c: (-1 if c in BURUK else 1) for c in zc.columns})
+urut = list(gz.mean(axis=1).sort_values(ascending=False).index)   # terbaik -> terendah
+nama_klaster = {}
+for i, c in enumerate(urut):
+    if i == 0:
+        nama_klaster[int(c)] = "Paling maju"
+    elif i == len(urut) - 1:
+        nama_klaster[int(c)] = "Paling tertinggal"
+    else:
+        nama_klaster[int(c)] = "Menengah" if len(urut) == 3 else f"Menengah {i}"
+label_k = {c: f"Klaster {c} · {nama_klaster[c]}" for c in nama_klaster}
+peta_warna = {label_k[c]: WARNA[c - 1] for c in label_k}
+
+
+def ringkas(c):
+    s = gz.loc[c].sort_values()
+    unggul = [label_ind(i) for i in s.index[::-1][:2] if s[i] >= 0.5]
+    lemah = [label_ind(i) for i in s.index[:2] if s[i] <= -0.5]
+    return unggul, lemah
 
 # ---- gabungkan peta dengan hasil klaster ----
 nama_data = {kunci(n): n for n in klaster.index}
@@ -325,28 +372,40 @@ def tampil_peta(tinggi):
         + "".join(
             f'<span style="display:inline-block;width:12px;height:12px;'
             f'background:{WARNA[c-1]};border-radius:3px;margin-right:7px"></span>'
-            f'Klaster {c}<br>' for c in range(1, k + 1))
+            f'{label_k[c]}<br>' for c in range(1, k + 1))
         + "</div>")
     m.get_root().html.add_child(folium.Element(legenda))
     st_folium(m, height=tinggi, use_container_width=True, returned_objects=[])
 
 
 def fig_radar(tinggi):
-    long = z_lab.reset_index().melt(id_vars="Klaster", var_name="Indikator",
-                                    value_name="Skor-z")
-    fig = px.line_polar(long, r="Skor-z", theta="Indikator", color="Klaster",
+    long = gz.copy()
+    long.index = [label_k[int(i)] for i in long.index]
+    long.columns = [label_ind(x) for x in long.columns]
+    long.index.name = "Klaster"
+    long = long.reset_index().melt(id_vars="Klaster", var_name="Indikator",
+                                   value_name="Skor kondisi")
+    fig = px.line_polar(long, r="Skor kondisi", theta="Indikator", color="Klaster",
                         line_close=True, color_discrete_map=peta_warna)
-    fig.update_traces(fill="toself", opacity=0.5)
-    rmin, rmax = float(long["Skor-z"].min()), float(long["Skor-z"].max())
-    fig.update_layout(polar=dict(radialaxis=dict(range=[rmin - 0.3, rmax + 0.3])))
+    fig.update_traces(fill="toself", opacity=0.45)
+    m = max(abs(float(long["Skor kondisi"].min())), abs(float(long["Skor kondisi"].max()))) + 0.3
+    fig.update_layout(polar=dict(radialaxis=dict(range=[-m, m], showticklabels=False)))
     return rapikan(fig, tinggi)
 
 
 def fig_heat(tinggi):
-    skala = [[0, "#CBD5E1"], [0.5, "#FAF7F5"], [1, C_MAIN]]
-    fig = px.imshow(z_lab.T, aspect="auto", text_auto=".2f",
-                    color_continuous_scale=skala, color_continuous_midpoint=0,
-                    labels=dict(color="Skor-z"))
+    m = max(abs(float(gz.values.min())), abs(float(gz.values.max())))
+    fig = go.Figure(go.Heatmap(
+        z=gz.T.values,
+        x=[f"Klaster {int(c)}<br>{nama_klaster[int(c)]}" for c in gz.index],
+        y=[label_ind(x) for x in gz.columns],
+        text=profil_num.T.round(2).values, texttemplate="%{text}",
+        colorscale=[[0, "#CBD5E1"], [0.5, "#FAF7F5"], [1, C_MAIN]],
+        zmin=-m, zmax=m, xgap=3, ygap=3,
+        hovertemplate="%{y}<br>%{x}<br>Rata-rata: %{text}<extra></extra>",
+        colorbar=dict(title="", tickvals=[-m, 0, m],
+                      ticktext=["Lebih buruk", "Rata-rata", "Lebih baik"], len=0.8)))
+    fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(side="top")
     return rapikan(fig, tinggi)
 
@@ -398,7 +457,7 @@ def kartu_ciri():
         st.markdown(
             f"""
             <div class="cr" style="--acc:{WARNA[c-1]}">
-                <div class="cr-h"><span class="dot"></span><b>Klaster {c}</b>
+                <div class="cr-h"><span class="dot"></span><b>Klaster {c} · {nama_klaster[c]}</b>
                     <span class="cr-n">{n} wilayah</span></div>
                 <div class="cr-t"><span class="tag tag-up">▲</span>{", ".join(tinggi)}
                     &nbsp;&nbsp;<span class="tag tag-dn">▼</span>{", ".join(rendah)}</div>
@@ -424,9 +483,9 @@ if halaman == BERANDA:
     st.markdown(
         f"""
         <div class="hero-box">
-            <span class="hero-tag">{JUDUL_DASHBOARD}</span>
-            <h1 class="hero-h">Klasterisasi Kabupaten/Kota<br>Sumatera Barat</h1>
-            <div class="hero-p">Pengelompokan {len(klaster)} wilayah berdasarkan indikator
+            <span class="hero-tag">{LABEL_DASHBOARD}</span>
+            <h1 class="hero-h">Klasterisasi Sosial Ekonomi<br>Provinsi Sumatera Barat</h1>
+            <div class="hero-p">Pengelompokan {len(klaster)} kabupaten/kota berdasarkan indikator
             sosial-ekonomi rata-rata 2021–2025 dengan metode K-Means.</div>
             <div class="stats">
                 <div class="stat"><div class="hs-v">{len(klaster)}</div>
@@ -472,19 +531,49 @@ elif halaman == "peta":
 
 # ================================================================== PROFIL
 elif halaman == "profil":
-    header_halaman("Profil Klaster", "Karakteristik indikator pada tiap klaster")
-    a, b_ = st.columns(2, gap="large")
+    header_halaman("Profil Klaster", "Seperti apa kondisi wilayah di tiap klaster?")
+    st.markdown(
+        '<div class="how"><b>Cara membaca:</b> semua perbandingan memakai satu aturan, '
+        'yaitu <b>makin pekat atau makin ke luar = kondisi makin baik</b> dibanding rata-rata '
+        'seluruh wilayah. Untuk kemiskinan, pengangguran, dan ketimpangan, skornya sudah '
+        'dibalik, jadi angka kecil di indikator itu dihitung sebagai kondisi baik.</div>',
+        unsafe_allow_html=True)
+
+    kolom = st.columns(k, gap="medium")
+    for kol, c in zip(kolom, range(1, k + 1)):
+        unggul, lemah = ringkas(c)
+        anggota = ", ".join(klaster[klaster == c].index)
+        with kol:
+            st.markdown(
+                f"""
+                <div class="pk" style="--acc:{WARNA[c-1]}">
+                    <div class="pk-h"><span class="dot"></span>Klaster {c}</div>
+                    <div class="pk-n">{nama_klaster[c]}</div>
+                    <div class="pk-m">{int((klaster == c).sum())} wilayah</div>
+                    <div class="pk-r"><span>Unggul di</span>{", ".join(unggul) or "Belum ada yang menonjol"}</div>
+                    <div class="pk-r"><span>Perlu perhatian</span>{", ".join(lemah) or "Belum ada yang menonjol"}</div>
+                    <div class="pk-a">{anggota}</div>
+                </div>
+                """,
+                unsafe_allow_html=True)
+
+    st.write("")
+    a, b_ = st.columns([6, 5], gap="large")
     with a:
-        with kartu("radar"):
-            judul("Radar", "Skor-z: positif = di atas rata-rata seluruh wilayah")
-            st.plotly_chart(fig_radar(440), use_container_width=True, config=CFG)
-    with b_:
         with kartu("heat"):
-            judul("Peta Panas", "Marun pekat di atas rata-rata, abu-biru di bawah")
+            judul("Perbandingan Tiap Indikator",
+                  "Angka = rata-rata asli, warna = kondisi dibanding wilayah lain")
             st.plotly_chart(fig_heat(440), use_container_width=True, config=CFG)
+    with b_:
+        with kartu("radar"):
+            judul("Bentuk Profil Klaster",
+                  "Makin ke luar = kondisi makin baik; bentuk yang melebar berarti unggul merata")
+            st.plotly_chart(fig_radar(440), use_container_width=True, config=CFG)
+    st.caption("Nama kelompok (paling maju, menengah, paling tertinggal) dihitung otomatis "
+               "dari rata-rata skor kondisi semua indikator.")
     with st.expander("Lihat tabel rata-rata indikator"):
         profil = profil_num.round(4)
-        profil.index = [f"Klaster {int(i)}" for i in profil.index]
+        profil.index = [f"Klaster {int(i)} · {nama_klaster[int(i)]}" for i in profil.index]
         profil["Jumlah wilayah"] = klaster.value_counts().sort_index().values
         st.dataframe(profil, use_container_width=True)
 
