@@ -223,6 +223,17 @@ st.markdown(
     .chip {display:inline-block; font-size:.72rem; padding:2px 9px; margin:0 4px 5px 0;
         border-radius:999px; background:#F3F4F7; color:#3B3A3F;}
     .pk-a {border-top:none !important; padding-top:10px !important;}
+    /* ---------- Sekilas temuan (beranda) ---------- */
+    .ins-grid {display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;
+        margin:0 0 30px 0;}
+    @media (max-width:900px) {.ins-grid {grid-template-columns:1fr;}}
+    .ins {background:#fff; border:1px solid #E3E5EB; border-left:5px solid var(--acc);
+        border-radius:12px; padding:14px 18px;}
+    .ins-k {font-size:.78rem; color:#7A7880; font-weight:600;}
+    .ins-v {font-family:"Bricolage Grotesque", sans-serif; font-size:1.35rem;
+        font-weight:800; color:#1C1A1D; margin:2px 0 4px 0;}
+    .ins-d {font-size:.82rem; color:#5C5A60; line-height:1.5;}
+
     iframe {border-radius:12px;}
     h2, h3, h4 {color:#1C1A1D;}
     </style>
@@ -501,6 +512,27 @@ out.insert(0, "Klaster", klaster)
 # ================================================================== BERANDA (MENU UTAMA)
 if halaman == BERANDA:
     dbi_txt = f"{dbi_k:.4f}".replace(".", ",")
+
+    def nama_singkat(c):
+        n_ = list(klaster[klaster == c].index)
+        teks = ", ".join(n_[:3])
+        return teks + (f" dan {len(n_) - 3} lainnya" if len(n_) > 3 else "")
+
+    c_atas, c_bawah = int(urut[0]), int(urut[-1])
+    c_besar = int(klaster.value_counts().idxmax())
+    n_besar = int((klaster == c_besar).sum())
+    kotak = [
+        (c_atas, f"Klaster {nama_klaster[c_atas]}",
+         f"{int((klaster == c_atas).sum())} wilayah", nama_singkat(c_atas)),
+        (c_besar, "Kelompok terbesar", f"Klaster {nama_klaster[c_besar]}",
+         f"{n_besar} dari {len(klaster)} wilayah ({n_besar / len(klaster) * 100:.0f}%)"),
+        (c_bawah, f"Klaster {nama_klaster[c_bawah]}",
+         f"{int((klaster == c_bawah).sum())} wilayah", nama_singkat(c_bawah)),
+    ]
+    insight_html = '<div class="ins-grid">' + "".join(
+        f'<div class="ins" style="--acc:{WARNA[c - 1]}"><div class="ins-k">{a}</div>'
+        f'<div class="ins-v">{b}</div><div class="ins-d">{d}</div></div>'
+        for c, a, b, d in kotak) + "</div>"
     st.markdown(
         f"""
         <div class="hero-box">
@@ -517,6 +549,7 @@ if halaman == BERANDA:
                     <div class="hs-l">Nilai DBI</div></div>
             </div>
         </div>
+        {insight_html}
         <div class="menu-t">Pilih menu</div>
         """,
         unsafe_allow_html=True,
