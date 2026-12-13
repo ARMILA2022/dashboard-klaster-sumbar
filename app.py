@@ -7,9 +7,10 @@ import plotly.express as px
 from streamlit_folium import st_folium
 
 st.set_page_config(
-    page_title="Klasterisasi Sumatera Barat",
-    page_icon="🗺️",
+    page_title="Dashboard Klasterisasi Sumatera Barat",
+    page_icon="📊",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 DATA = "data_dashboard.xlsx"
@@ -29,108 +30,79 @@ TILE_ATTR = "Tiles &copy; Esri"
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-
-    html, body, [class*="css"], .stMarkdown, button, input, select {
-        font-family: 'Poppins', sans-serif !important;
+    html, body, [class*="css"], .stMarkdown, button, input {
+        font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif !important;
     }
-    .stApp {background: linear-gradient(180deg, #EEF5F4 0%, #F8FBFB 60%);}
+    .stApp {background: #F1F4F9;}
     header[data-testid="stHeader"] {background: transparent;}
-    .block-container {padding-top: 1.2rem; max-width: 1450px;}
+    .block-container {padding-top: 1rem; padding-bottom: 2rem; max-width: 1600px;}
     #MainMenu, footer {visibility: hidden;}
 
-    /* ---------- Sidebar gelap ---------- */
-    section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0B3C49 0%, #14635F 100%);
-    }
-    section[data-testid="stSidebar"] h1,
-    section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3,
-    section[data-testid="stSidebar"] label p,
+    /* ---------- Sidebar ---------- */
+    section[data-testid="stSidebar"] {background: #0F172A;}
+    section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3, section[data-testid="stSidebar"] label p,
     section[data-testid="stSidebar"] .stMarkdown p,
-    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
-        color: #FFFFFF !important;
-    }
-    .sb-box {
-        background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
-        border-radius: 14px; padding: 12px 14px; margin-top: 14px;
-        color: #fff; font-size: .82rem; line-height: 1.5;
-    }
+    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {color:#E2E8F0 !important;}
+    .brand {display:flex; align-items:center; gap:10px; margin-bottom:18px;}
+    .brand-ic {width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
+        background:linear-gradient(135deg,#14B8A6,#0EA5E9); font-size:1.3rem;}
+    .brand-t {color:#fff; font-weight:700; line-height:1.15; font-size:1rem;}
+    .brand-s {color:#94A3B8; font-size:.72rem;}
+    .sb-box {background:#1E293B; border:1px solid #334155; border-radius:12px;
+        padding:12px 14px; margin-top:14px; color:#CBD5E1; font-size:.8rem; line-height:1.5;}
 
-    /* ---------- Hero ---------- */
-    .hero {
-        position: relative; overflow: hidden;
-        background: linear-gradient(120deg, #0B3C49 0%, #14635F 55%, #1FA37A 100%);
-        color: #fff; padding: 30px 36px; border-radius: 22px;
-        margin-bottom: 18px; box-shadow: 0 10px 30px rgba(11,60,73,.25);
+    /* ---------- Topbar ---------- */
+    .topbar {
+        display:flex; justify-content:space-between; align-items:center; gap:16px;
+        background: linear-gradient(110deg, #0F172A 0%, #115E59 100%);
+        border-radius:16px; padding:16px 26px; margin-bottom:16px;
+        box-shadow:0 6px 18px rgba(15,23,42,.18);
     }
-    .hero::before {content:""; position:absolute; right:-60px; top:-80px;
-        width:280px; height:280px; border-radius:50%; background:rgba(255,255,255,.08);}
-    .hero::after {content:""; position:absolute; right:120px; bottom:-110px;
-        width:240px; height:240px; border-radius:50%; background:rgba(255,255,255,.06);}
-    .hero h1 {color:#fff; font-size:2rem; font-weight:700; margin:0 0 6px 0; padding:0;}
-    .hero p {color:rgba(255,255,255,.85); margin:0 0 14px 0; font-size:.95rem;}
-    .chip {display:inline-block; background:rgba(255,255,255,.16);
-        border:1px solid rgba(255,255,255,.28); color:#fff; border-radius:999px;
-        padding:4px 14px; font-size:.78rem; font-weight:500; margin-right:8px;}
+    .tb-title {color:#fff; font-size:1.45rem; font-weight:700; line-height:1.2;}
+    .tb-sub {color:#99F6E4; font-size:.85rem; margin-top:2px;}
+    .chip {display:inline-block; background:rgba(255,255,255,.12);
+        border:1px solid rgba(255,255,255,.22); color:#fff; border-radius:999px;
+        padding:4px 12px; font-size:.74rem; font-weight:600; margin-left:6px;}
 
     /* ---------- KPI ---------- */
     .kpi {
-        display:flex; align-items:center; gap:16px; background:#fff;
-        border-radius:18px; padding:18px 20px; border-bottom: 4px solid var(--acc);
-        box-shadow: 0 4px 16px rgba(15,76,92,.08);
+        background:#fff; border-radius:16px; padding:14px 18px; min-height:112px;
+        border:1px solid #E5EAF0; border-left:5px solid var(--acc);
+        box-shadow:0 1px 3px rgba(16,24,40,.06);
     }
-    .kpi-ic {width:54px; height:54px; border-radius:15px; background:var(--acc);
-        color:#fff; display:grid; place-items:center; font-size:1.5rem; flex:none;}
-    .kpi-l {color:#6B7280; font-size:.8rem; font-weight:500;}
-    .kpi-v {color:#0B3C49; font-size:1.8rem; font-weight:700; line-height:1.15;}
+    .kpi-top {display:flex; justify-content:space-between; align-items:center;}
+    .kpi-l {color:#64748B; font-size:.72rem; font-weight:700; letter-spacing:.06em;
+        text-transform:uppercase; white-space:nowrap;}
+    .kpi-ic {width:32px; height:32px; border-radius:10px; display:grid; place-items:center;
+        background:var(--acc); color:#fff; font-size:1rem; flex:none;}
+    .kpi-v {color:#0F172A; font-size:2rem; font-weight:700; line-height:1.15; margin-top:4px;}
+    .kpi-s {color:#94A3B8; font-size:.75rem; margin-top:2px;}
 
-    /* ---------- Banner ringkasan ---------- */
-    .banner {
-        background:#fff; border-left:6px solid #1FA37A; border-radius:14px;
-        padding:14px 20px; margin:18px 0 6px 0; color:#1F2937; font-size:.92rem;
-        box-shadow: 0 3px 12px rgba(0,0,0,.05);
+    /* ---------- Kartu ---------- */
+    div[class*="st-key-card_"] {
+        background:#fff !important; border:1px solid #E5EAF0 !important;
+        border-radius:16px !important; box-shadow:0 1px 3px rgba(16,24,40,.06);
+        padding:6px 8px;
     }
+    .ct {color:#0F172A; font-weight:700; font-size:1rem; margin:0;}
+    .cs {color:#94A3B8; font-size:.76rem; margin:0 0 6px 0;}
 
-    /* ---------- Tab pil ---------- */
-    div[data-baseweb="tab-list"] {
-        gap:6px; background:#E1EDEB; padding:6px; border-radius:16px;
-    }
-    div[data-baseweb="tab-highlight"], div[data-baseweb="tab-border"] {display:none;}
-    button[data-baseweb="tab"] {
-        border-radius:11px; padding:8px 18px; height:auto; background:transparent;
-    }
-    button[data-baseweb="tab"] p {font-weight:600; margin:0; color:#2F5D62;}
-    button[data-baseweb="tab"][aria-selected="true"] {
-        background:#14635F; box-shadow:0 3px 10px rgba(20,99,95,.35);
-    }
-    button[data-baseweb="tab"][aria-selected="true"] p {color:#fff;}
-
-    /* ---------- Kartu klaster ---------- */
-    .cl-card {
-        background:#fff; border-radius:16px; padding:14px 16px; margin-bottom:12px;
-        border-left:7px solid var(--acc); box-shadow:0 3px 12px rgba(0,0,0,.06);
-    }
-    .cl-head {display:flex; align-items:center; gap:8px; margin-bottom:8px; color:#111827;}
-    .cl-dot {width:14px; height:14px; border-radius:50%; background:var(--acc); flex:none;}
-    .cl-n {margin-left:auto; font-size:.75rem; background:var(--acc); color:#fff;
-        padding:2px 10px; border-radius:999px; font-weight:600;}
-    .cl-row {font-size:.78rem; color:#374151; margin-top:4px; line-height:1.45;}
-    .tag {display:inline-block; font-size:.68rem; font-weight:600; padding:1px 8px;
-        border-radius:6px; margin-right:4px;}
+    /* ---------- Ciri klaster ---------- */
+    .cr {border-left:5px solid var(--acc); background:#F8FAFC; border-radius:10px;
+        padding:9px 12px; margin-bottom:9px;}
+    .cr-h {display:flex; align-items:center; gap:8px; color:#0F172A; font-size:.88rem;}
+    .cr-n {margin-left:auto; background:var(--acc); color:#fff; font-size:.7rem;
+        font-weight:700; padding:1px 9px; border-radius:999px;}
+    .cr-t {font-size:.75rem; color:#475569; margin-top:4px; line-height:1.5;}
+    .tag {display:inline-block; font-size:.66rem; font-weight:700; padding:0 6px;
+        border-radius:5px; margin-right:3px;}
     .tag-up {background:#FEE2E2; color:#B91C1C;}
     .tag-dn {background:#DBEAFE; color:#1D4ED8;}
+    .dot {width:11px; height:11px; border-radius:50%; background:var(--acc); flex:none;}
 
-    /* ---------- Peta & grafik ---------- */
-    iframe {border-radius:18px; box-shadow:0 6px 22px rgba(0,0,0,.10);}
-    div[data-testid="stPlotlyChart"] {
-        background:#fff; border-radius:18px; padding:8px;
-        box-shadow:0 4px 16px rgba(0,0,0,.06);
-    }
-    div[data-testid="stDataFrame"] {
-        border-radius:14px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,.06);
-    }
-    h2, h3, h4 {color:#0B3C49; font-weight:700;}
+    iframe {border-radius:12px;}
+    h2, h3, h4 {color:#0F172A;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -173,21 +145,33 @@ def muat_peta():
     return g
 
 
-def rapikan_plot(fig, tinggi=520):
+def kartu(nama):
+    """Kartu putih berbingkai; key dipakai CSS (fallback ke bingkai bawaan)."""
+    try:
+        return st.container(border=True, key=f"card_{nama}")
+    except TypeError:
+        return st.container(border=True)
+
+
+def judul(teks, sub=""):
+    st.markdown(f'<p class="ct">{teks}</p><p class="cs">{sub}</p>', unsafe_allow_html=True)
+
+
+def kpi(ikon, label, nilai, sub, warna):
+    return (f'<div class="kpi" style="--acc:{warna}"><div class="kpi-top">'
+            f'<span class="kpi-l">{label}</span><span class="kpi-ic">{ikon}</span></div>'
+            f'<div class="kpi-v">{nilai}</div><div class="kpi-s">{sub}</div></div>')
+
+
+def rapikan(fig, tinggi):
     fig.update_layout(
-        template="plotly_white",
-        height=tinggi,
-        margin=dict(l=10, r=10, t=30, b=10),
-        font=dict(family="Poppins, sans-serif", size=13),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
-        paper_bgcolor="rgba(0,0,0,0)",
+        template="plotly_white", height=tinggi,
+        margin=dict(l=8, r=8, t=10, b=8),
+        font=dict(family="Segoe UI, sans-serif", size=12),
+        legend=dict(orientation="h", yanchor="top", y=-0.08, x=0.5, xanchor="center"),
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
     )
     return fig
-
-
-def kpi(ikon, label, nilai, warna):
-    return (f'<div class="kpi" style="--acc:{warna}"><div class="kpi-ic">{ikon}</div>'
-            f'<div><div class="kpi-l">{label}</div><div class="kpi-v">{nilai}</div></div></div>')
 
 
 ind, lab, dbi, pca, var = muat_data()
@@ -198,58 +182,35 @@ k_opt = int(dbi.loc[dbi["DBI"].idxmin(), "K"])
 
 # ================================================================== SIDEBAR
 with st.sidebar:
-    st.markdown("### ⚙️ Pengaturan")
+    st.markdown(
+        '<div class="brand"><div class="brand-ic">📊</div><div>'
+        '<div class="brand-t">Klaster Sumbar</div>'
+        '<div class="brand-s">Dashboard K-Means</div></div></div>',
+        unsafe_allow_html=True,
+    )
     k = st.selectbox("Jumlah klaster (K)", ks, index=ks.index(k_opt))
     dbi_k = float(dbi.loc[dbi["K"] == k, "DBI"].iloc[0])
-
     if k == k_opt:
         status = "✅ K ini adalah <b>K optimal</b> (DBI terkecil)."
     else:
         status = f"ℹ️ K optimal menurut DBI adalah <b>{k_opt}</b>."
     st.markdown(
-        f'<div class="sb-box">{status}<br><br>'
-        "Semakin kecil nilai DBI, semakin baik pemisahan antar klaster.</div>",
+        f'<div class="sb-box">{status}<br><br>Semakin kecil nilai DBI, '
+        "semakin baik pemisahan antar klaster.</div>",
         unsafe_allow_html=True,
     )
 
 klaster = lab[f"K={k}"]
+peta_warna = {f"Klaster {c}": WARNA[c - 1] for c in range(1, k + 1)}
 
-# ================================================================== PROFIL (dipakai banyak bagian)
+# ================================================================== OLAH PROFIL
 profil_num = ind.groupby(klaster).mean()
-zc = (profil_num - ind.mean()) / ind.std().replace(0, 1)   # skor-z per klaster
-
+zc = (profil_num - ind.mean()) / ind.std().replace(0, 1)       # skor-z per klaster
 ciri = {}
 for c in zc.index:
     s = zc.loc[c].sort_values()
     ciri[int(c)] = (list(s.index[-2:][::-1]), list(s.index[:2]))
-
-# ================================================================== HEADER
-st.markdown(
-    """
-    <div class="hero">
-        <h1>🗺️ Klasterisasi Kabupaten/Kota Sumatera Barat</h1>
-        <p>Pengelompokan wilayah berdasarkan indikator sosial-ekonomi</p>
-        <span class="chip">K-Means</span>
-        <span class="chip">Rata-rata 2021–2025</span>
-        <span class="chip">Davies-Bouldin Index</span>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-c1, c2, c3, c4 = st.columns(4)
-c1.markdown(kpi("📍", "Jumlah wilayah", len(klaster), "#14635F"), unsafe_allow_html=True)
-c2.markdown(kpi("🧩", "Jumlah klaster (K)", k, "#0072B2"), unsafe_allow_html=True)
-c3.markdown(kpi("📐", "DBI pada K terpilih", f"{dbi_k:.4f}".replace(".", ","), "#D55E00"),
-            unsafe_allow_html=True)
-c4.markdown(kpi("🏆", "K optimal", k_opt, "#E69F00"), unsafe_allow_html=True)
-
 ukuran = klaster.value_counts().sort_index()
-ringkas = " • ".join(f"<b>Klaster {i}</b>: {n} wilayah" for i, n in ukuran.items())
-st.markdown(
-    f'<div class="banner">Pada K = {k}, {len(klaster)} wilayah terbagi menjadi: {ringkas}.</div>',
-    unsafe_allow_html=True,
-)
 
 # ---- gabungkan peta dengan hasil klaster ----
 nama_data = {kunci(n): n for n in klaster.index}
@@ -258,20 +219,45 @@ gdf["Wilayah"] = gdf["kunci"].map(nama_data)
 gdf = gdf[gdf["Wilayah"].notna()].copy()
 gdf["Klaster"] = gdf["Wilayah"].map(klaster).astype(int)
 
+# ================================================================== TOPBAR + KPI
+st.markdown(
+    """
+    <div class="topbar">
+        <div>
+            <div class="tb-title">Klasterisasi Kabupaten/Kota Sumatera Barat</div>
+            <div class="tb-sub">Pengelompokan wilayah berdasarkan indikator sosial-ekonomi</div>
+        </div>
+        <div><span class="chip">K-Means</span><span class="chip">2021–2025</span>
+        <span class="chip">DBI</span></div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
 hilang = sorted(set(klaster.index) - set(gdf["Wilayah"]))
 if hilang:
     st.warning("Wilayah ini belum cocok dengan file peta: " + ", ".join(hilang))
     with st.expander("Nama di file peta (untuk dicocokkan)"):
         st.write(sorted(gdf_all[KOLOM_NAMA_PETA].astype(str).unique()))
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(
-    ["🗺️ Peta klaster", "📊 Profil klaster", "🔵 Visualisasi PCA",
-     "📉 Evaluasi DBI", "📋 Data"])
+k1, k2, k3, k4 = st.columns(4)
+k1.markdown(kpi("📍", "Wilayah", len(klaster), "Kabupaten/Kota dianalisis", "#0EA5E9"),
+            unsafe_allow_html=True)
+k2.markdown(kpi("🧩", "Klaster (K)", k, "Jumlah klaster dipilih", "#14B8A6"),
+            unsafe_allow_html=True)
+k3.markdown(kpi("📐", "Nilai DBI", f"{dbi_k:.4f}".replace(".", ","),
+                "Semakin kecil semakin baik", "#F97316"), unsafe_allow_html=True)
+k4.markdown(kpi("🏆", "K optimal", k_opt,
+                "✓ sedang dipilih" if k == k_opt else "DBI terkecil", "#EAB308"),
+            unsafe_allow_html=True)
+st.write("")
 
-# ================================================================== TAB 1
-with tab1:
-    kiri, kanan = st.columns([2.6, 1.4])
-    with kiri:
+# ================================================================== BARIS 1 : PETA + RINGKASAN
+col_peta, col_kanan = st.columns([6.2, 3.8])
+
+with col_peta:
+    with kartu("peta"):
+        judul("Peta Sebaran Klaster", "Arahkan kursor ke wilayah untuk melihat detail")
         b = gdf.total_bounds
         m = folium.Map(tiles=None, zoom_start=7, control_scale=True)
         folium.TileLayer(tiles=TILE_URL, attr=TILE_ATTR, name="Esri Light Gray",
@@ -282,21 +268,45 @@ with tab1:
                 "fillColor": WARNA[f["properties"]["Klaster"] - 1],
                 "color": "#FFFFFF", "weight": 1.3, "fillOpacity": 0.9},
             highlight_function=lambda f: {
-                "weight": 3, "color": "#111827", "fillOpacity": 1},
+                "weight": 3, "color": "#0F172A", "fillOpacity": 1},
             tooltip=folium.GeoJsonTooltip(
-                fields=["Wilayah", "Klaster"],
-                aliases=["Wilayah:", "Klaster:"],
+                fields=["Wilayah", "Klaster"], aliases=["Wilayah:", "Klaster:"],
                 sticky=True,
-                style=("background-color:white; color:#1F2937; "
-                       "font-family:sans-serif; font-size:13px; "
-                       "padding:8px 12px; border-radius:10px; "
+                style=("background-color:white; color:#0F172A; font-family:sans-serif; "
+                       "font-size:13px; padding:8px 12px; border-radius:10px; "
                        "box-shadow:0 2px 8px rgba(0,0,0,.25);")),
         ).add_to(m)
         m.fit_bounds([[b[1], b[0]], [b[3], b[2]]])
-        st_folium(m, height=600, use_container_width=True, returned_objects=[])
 
-    with kanan:
-        st.markdown("#### Ciri tiap klaster")
+        legenda = (
+            '<div style="position:fixed; bottom:16px; left:12px; z-index:9999; '
+            'background:white; padding:10px 14px; border-radius:10px; '
+            'box-shadow:0 2px 10px rgba(0,0,0,.25); font-family:Segoe UI,sans-serif; '
+            'font-size:12px; line-height:1.7;"><b>Klaster</b><br>'
+            + "".join(
+                f'<span style="display:inline-block;width:12px;height:12px;'
+                f'background:{WARNA[c-1]};border-radius:3px;margin-right:7px"></span>'
+                f'Klaster {c}<br>' for c in range(1, k + 1))
+            + "</div>")
+        m.get_root().html.add_child(folium.Element(legenda))
+        st_folium(m, height=590, use_container_width=True, returned_objects=[])
+
+with col_kanan:
+    with kartu("komposisi"):
+        judul("Komposisi Klaster", "Jumlah wilayah pada tiap klaster")
+        dn = ukuran.rename_axis("c").reset_index(name="n")
+        dn["Klaster"] = dn["c"].map(lambda c: f"Klaster {int(c)}")
+        fig = px.pie(dn, names="Klaster", values="n", hole=0.62, color="Klaster",
+                     color_discrete_map=peta_warna)
+        fig.update_traces(textinfo="value", textfont_size=13,
+                          marker=dict(line=dict(color="#FFFFFF", width=3)))
+        fig.add_annotation(text=f"<b>{len(klaster)}</b><br>wilayah", showarrow=False,
+                           font=dict(size=17, color="#0F172A"))
+        rapikan(fig, 250)
+        st.plotly_chart(fig, use_container_width=True)
+
+    with kartu("ciri"):
+        judul("Ciri Tiap Klaster", "Dibandingkan rata-rata seluruh wilayah")
         for c in range(1, k + 1):
             if c not in ciri:
                 continue
@@ -304,114 +314,100 @@ with tab1:
             n = int((klaster == c).sum())
             st.markdown(
                 f"""
-                <div class="cl-card" style="--acc:{WARNA[c-1]}">
-                    <div class="cl-head"><span class="cl-dot"></span>
-                        <b>Klaster {c}</b><span class="cl-n">{n} wilayah</span></div>
-                    <div class="cl-row"><span class="tag tag-up">▲ Tertinggi</span>{", ".join(tinggi)}</div>
-                    <div class="cl-row"><span class="tag tag-dn">▼ Terendah</span>{", ".join(rendah)}</div>
+                <div class="cr" style="--acc:{WARNA[c-1]}">
+                    <div class="cr-h"><span class="dot"></span><b>Klaster {c}</b>
+                        <span class="cr-n">{n} wilayah</span></div>
+                    <div class="cr-t"><span class="tag tag-up">▲</span>{", ".join(tinggi)}
+                        &nbsp;&nbsp;<span class="tag tag-dn">▼</span>{", ".join(rendah)}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            with st.expander(f"Anggota klaster {c}"):
-                st.write(", ".join(klaster[klaster == c].index))
 
-# ================================================================== TAB 2
-with tab2:
-    z_lab = zc.copy()
-    z_lab.index = [f"Klaster {int(i)}" for i in z_lab.index]
-    z_lab.index.name = "Klaster"
-    peta_warna = {f"Klaster {c}": WARNA[c - 1] for c in range(1, k + 1)}
+# ================================================================== BARIS 2 : RADAR + PCA + DBI
+z_lab = zc.copy()
+z_lab.index = [f"Klaster {int(i)}" for i in z_lab.index]
+z_lab.index.name = "Klaster"
 
-    st.caption("Skor-z membandingkan rata-rata klaster dengan rata-rata seluruh wilayah. "
-               "Positif = di atas rata-rata, negatif = di bawah rata-rata.")
-    a, b_ = st.columns(2)
-    with a:
-        st.markdown("#### Radar profil klaster")
+r1, r2, r3 = st.columns([1, 1.25, 1])
+
+with r1:
+    with kartu("radar"):
+        judul("Profil Klaster", "Radar skor-z per indikator")
         long = z_lab.reset_index().melt(id_vars="Klaster", var_name="Indikator",
                                         value_name="Skor-z")
         fig = px.line_polar(long, r="Skor-z", theta="Indikator", color="Klaster",
                             line_close=True, color_discrete_map=peta_warna)
-        fig.update_traces(fill="toself", opacity=0.55)
+        fig.update_traces(fill="toself", opacity=0.5)
         rmin, rmax = float(long["Skor-z"].min()), float(long["Skor-z"].max())
         fig.update_layout(polar=dict(radialaxis=dict(range=[rmin - 0.3, rmax + 0.3])))
-        rapikan_plot(fig, 480)
+        rapikan(fig, 350)
         st.plotly_chart(fig, use_container_width=True)
-    with b_:
-        st.markdown("#### Peta panas indikator")
+
+with r2:
+    with kartu("pca"):
+        judul("Visualisasi PCA", "Sebaran wilayah pada dua komponen utama")
+        d = pca.copy()
+        d["Klaster"] = klaster.astype(str)
+        d["Wilayah"] = d.index
+        fig = px.scatter(
+            d.sort_values("Klaster"), x="PC1", y="PC2", color="Klaster",
+            text="Wilayah", hover_name="Wilayah",
+            color_discrete_map={str(c): WARNA[c - 1] for c in range(1, k + 1)},
+            labels={"PC1": f"PC1 ({var['PC1'].iloc[0]:.2f}%)",
+                    "PC2": f"PC2 ({var['PC2'].iloc[0]:.2f}%)"})
+        fig.update_traces(textposition="top center", textfont_size=9,
+                          marker=dict(size=13, line=dict(width=2, color="white")))
+        rapikan(fig, 350)
+        st.plotly_chart(fig, use_container_width=True)
+
+with r3:
+    with kartu("dbi"):
+        judul("Evaluasi DBI", "Pemilihan jumlah klaster terbaik")
+        fig = px.area(dbi, x="K", y="DBI", markers=True)
+        fig.update_traces(line=dict(color="#14B8A6", width=3),
+                          fillcolor="rgba(20,184,166,.15)", marker=dict(size=8))
+        fig.add_scatter(
+            x=[k_opt], y=[float(dbi.loc[dbi["K"] == k_opt, "DBI"].iloc[0])],
+            mode="markers", marker=dict(size=16, color="#F97316",
+                                        line=dict(width=2, color="white")),
+            name="K optimal")
+        fig.add_scatter(x=[k], y=[dbi_k], mode="markers",
+                        marker=dict(size=10, color="#0F172A", symbol="diamond"),
+                        name="K terpilih")
+        fig.update_xaxes(dtick=1)
+        rapikan(fig, 350)
+        st.plotly_chart(fig, use_container_width=True)
+
+# ================================================================== BARIS 3 : HEATMAP + TABEL
+h1, h2 = st.columns([1, 1.45])
+
+with h1:
+    with kartu("heat"):
+        judul("Peta Panas Indikator", "Merah di atas rata-rata, biru di bawah rata-rata")
         fig = px.imshow(z_lab.T, aspect="auto", text_auto=".2f",
                         color_continuous_scale="RdBu_r", color_continuous_midpoint=0,
                         labels=dict(color="Skor-z"))
         fig.update_xaxes(side="top")
-        rapikan_plot(fig, 480)
+        rapikan(fig, 400)
         st.plotly_chart(fig, use_container_width=True)
 
-    st.markdown("#### Tabel rata-rata indikator")
-    profil = profil_num.round(4)
-    profil.index = [f"Klaster {int(i)}" for i in profil.index]
-    profil["Jumlah wilayah"] = klaster.value_counts().sort_index().values
-    st.dataframe(profil, use_container_width=True)
+with h2:
+    with kartu("tabel"):
+        judul("Data Hasil Klaster", "Nilai indikator tiap wilayah, diurutkan per klaster")
+        out = ind.copy()
+        out.insert(0, "Klaster", klaster)
+        tampil = out.sort_values("Klaster")
 
-# ================================================================== TAB 3
-with tab3:
-    d = pca.copy()
-    d["Klaster"] = klaster.astype(str)
-    d["Wilayah"] = d.index
-    fig = px.scatter(
-        d.sort_values("Klaster"), x="PC1", y="PC2", color="Klaster",
-        text="Wilayah", hover_name="Wilayah",
-        color_discrete_map={str(c): WARNA[c - 1] for c in range(1, k + 1)},
-        labels={"PC1": f"PC1 ({var['PC1'].iloc[0]:.2f}%)",
-                "PC2": f"PC2 ({var['PC2'].iloc[0]:.2f}%)"})
-    fig.update_traces(textposition="top center", textfont_size=10,
-                      marker=dict(size=14, line=dict(width=2, color="white")))
-    rapikan_plot(fig, 580)
-    st.plotly_chart(fig, use_container_width=True)
+        def warnai(v):
+            return (f"background-color:{WARNA[int(v) - 1]}; color:white; "
+                    "font-weight:700; text-align:center")
 
-# ================================================================== TAB 4
-with tab4:
-    cc1, cc2 = st.columns([2, 1])
-    with cc1:
-        fig = px.area(dbi, x="K", y="DBI", markers=True)
-        fig.update_traces(line=dict(color="#14635F", width=3),
-                          fillcolor="rgba(31,163,122,.15)", marker=dict(size=9))
-        fig.add_scatter(
-            x=[k_opt], y=[float(dbi.loc[dbi["K"] == k_opt, "DBI"].iloc[0])],
-            mode="markers", marker=dict(size=17, color="#D55E00",
-                                        line=dict(width=2, color="white")),
-            name="K optimal")
-        fig.add_scatter(
-            x=[k], y=[dbi_k], mode="markers",
-            marker=dict(size=11, color="#111827", symbol="diamond"),
-            name="K terpilih")
-        fig.update_xaxes(dtick=1)
-        rapikan_plot(fig, 440)
-        st.plotly_chart(fig, use_container_width=True)
-    with cc2:
-        st.markdown("#### Nilai DBI")
-        st.dataframe(dbi, use_container_width=True, hide_index=True)
-        st.info(f"K optimal = **{k_opt}** dengan DBI terkecil "
-                f"**{float(dbi['DBI'].min()):.4f}**".replace(".", ","))
-
-# ================================================================== TAB 5
-with tab5:
-    pilih = st.multiselect("Filter klaster", list(range(1, k + 1)),
-                           default=list(range(1, k + 1)),
-                           format_func=lambda c: f"Klaster {c}")
-    out = ind.copy()
-    out.insert(0, "Klaster", klaster)
-    tampil = out[out["Klaster"].isin(pilih)].sort_values("Klaster")
-
-    def warnai(v):
-        return (f"background-color:{WARNA[int(v) - 1]}; color:white; "
-                "font-weight:700; text-align:center")
-
-    sty = tampil.style.format(precision=3)
-    if hasattr(sty, "map"):
-        sty = sty.map(warnai, subset=["Klaster"])
-    else:
-        sty = sty.applymap(warnai, subset=["Klaster"])
-    st.dataframe(sty, use_container_width=True, height=520)
-
-    st.download_button("⬇️ Unduh CSV", out.to_csv().encode("utf-8"),
-                       "hasil_klaster.csv", "text/csv")
+        sty = tampil.style.format(precision=3)
+        if hasattr(sty, "map"):
+            sty = sty.map(warnai, subset=["Klaster"])
+        else:
+            sty = sty.applymap(warnai, subset=["Klaster"])
+        st.dataframe(sty, use_container_width=True, height=330)
+        st.download_button("⬇️ Unduh CSV", out.to_csv().encode("utf-8"),
+                           "hasil_klaster.csv", "text/csv")
