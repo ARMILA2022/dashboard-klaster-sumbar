@@ -7,7 +7,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from streamlit_folium import st_folium
 
-LABEL_DASHBOARD = "Potret Wilayah Sumbar 2021–2025"
+LABEL_DASHBOARD = "Dashboard Interaktif Sumbar 2021–2025"
 
 st.set_page_config(
     page_title="Klasterisasi Sosial Ekonomi Sumbar 2021–2025",
