@@ -43,7 +43,7 @@ BERANDA = "beranda"
 # kode halaman: (judul, deskripsi)
 MENU = {
     "peta": ("Peta Klaster", "Sebaran klaster tiap wilayah pada peta interaktif."),
-    "profil": ("Profil Klaster", "Radar dan peta panas ciri tiap klaster."),
+    "profil": ("Profil Klaster", "Ciri dan kondisi indikator tiap klaster."),
     "pca": ("Visualisasi PCA", "Posisi wilayah pada dua komponen utama."),
     "dbi": ("Evaluasi DBI", "Penentuan jumlah klaster terbaik."),
     "data": ("Data", "Tabel lengkap dan unduh hasil klaster."),
@@ -188,8 +188,11 @@ st.markdown(
     .how {background:#FFF8E8; border:1px solid #F1DFAE; border-left:5px solid #E0A93B;
         border-radius:10px; padding:12px 16px; margin-bottom:16px;
         font-size:.88rem; line-height:1.6; color:#3B3320;}
+    .pk-grid {display:grid; grid-template-columns:repeat(var(--n), 1fr); gap:16px;
+        align-items:stretch;}
+    @media (max-width:900px) {.pk-grid {grid-template-columns:1fr;}}
     .pk {background:#fff; border:1px solid #E3E5EB; border-top:5px solid var(--acc);
-        border-radius:14px; padding:14px 16px; height:100%;
+        border-radius:14px; padding:14px 16px;
         box-shadow:0 2px 10px rgba(28,26,29,.05);}
     .pk-h {display:flex; align-items:center; gap:8px; color:#5C5A60;
         font-size:.82rem; font-weight:600;}
@@ -378,21 +381,6 @@ def tampil_peta(tinggi):
     st_folium(m, height=tinggi, use_container_width=True, returned_objects=[])
 
 
-def fig_radar(tinggi):
-    long = gz.copy()
-    long.index = [label_k[int(i)] for i in long.index]
-    long.columns = [label_ind(x) for x in long.columns]
-    long.index.name = "Klaster"
-    long = long.reset_index().melt(id_vars="Klaster", var_name="Indikator",
-                                   value_name="Skor kondisi")
-    fig = px.line_polar(long, r="Skor kondisi", theta="Indikator", color="Klaster",
-                        line_close=True, color_discrete_map=peta_warna)
-    fig.update_traces(fill="toself", opacity=0.45)
-    m = max(abs(float(long["Skor kondisi"].min())), abs(float(long["Skor kondisi"].max()))) + 0.3
-    fig.update_layout(polar=dict(radialaxis=dict(range=[-m, m], showticklabels=False)))
-    return rapikan(fig, tinggi)
-
-
 def fig_heat(tinggi):
     m = max(abs(float(gz.values.min())), abs(float(gz.values.max())))
     fig = go.Figure(go.Heatmap(
@@ -539,36 +527,26 @@ elif halaman == "profil":
         'dibalik, jadi angka kecil di indikator itu dihitung sebagai kondisi baik.</div>',
         unsafe_allow_html=True)
 
-    kolom = st.columns(k, gap="medium")
-    for kol, c in zip(kolom, range(1, k + 1)):
+    kartu_html = ""
+    for c in range(1, k + 1):
         unggul, lemah = ringkas(c)
         anggota = ", ".join(klaster[klaster == c].index)
-        with kol:
-            st.markdown(
-                f"""
-                <div class="pk" style="--acc:{WARNA[c-1]}">
-                    <div class="pk-h"><span class="dot"></span>Klaster {c}</div>
-                    <div class="pk-n">{nama_klaster[c]}</div>
-                    <div class="pk-m">{int((klaster == c).sum())} wilayah</div>
-                    <div class="pk-r"><span>Unggul di</span>{", ".join(unggul) or "Belum ada yang menonjol"}</div>
-                    <div class="pk-r"><span>Perlu perhatian</span>{", ".join(lemah) or "Belum ada yang menonjol"}</div>
-                    <div class="pk-a">{anggota}</div>
-                </div>
-                """,
+        kartu_html += (
+            f'<div class="pk" style="--acc:{WARNA[c-1]}">'
+            f'<div class="pk-h"><span class="dot"></span>Klaster {c}</div>'
+            f'<div class="pk-n">{nama_klaster[c]}</div>'
+            f'<div class="pk-m">{int((klaster == c).sum())} wilayah</div>'
+            f'<div class="pk-r"><span>Unggul di</span>{", ".join(unggul) or "Belum ada yang menonjol"}</div>'
+            f'<div class="pk-r"><span>Perlu perhatian</span>{", ".join(lemah) or "Belum ada yang menonjol"}</div>'
+            f'<div class="pk-a">{anggota}</div></div>')
+    st.markdown(f'<div class="pk-grid" style="--n:{k}">{kartu_html}</div>',
                 unsafe_allow_html=True)
 
     st.write("")
-    a, b_ = st.columns([6, 5], gap="large")
-    with a:
-        with kartu("heat"):
-            judul("Perbandingan Tiap Indikator",
-                  "Angka = rata-rata asli, warna = kondisi dibanding wilayah lain")
-            st.plotly_chart(fig_heat(440), use_container_width=True, config=CFG)
-    with b_:
-        with kartu("radar"):
-            judul("Bentuk Profil Klaster",
-                  "Makin ke luar = kondisi makin baik; bentuk yang melebar berarti unggul merata")
-            st.plotly_chart(fig_radar(440), use_container_width=True, config=CFG)
+    with kartu("heat"):
+        judul("Perbandingan Tiap Indikator",
+              "Angka = rata-rata asli, warna = kondisi dibanding wilayah lain")
+        st.plotly_chart(fig_heat(460), use_container_width=True, config=CFG)
     st.caption("Nama kelompok (paling maju, menengah, paling tertinggal) dihitung otomatis "
                "dari rata-rata skor kondisi semua indikator.")
     with st.expander("Lihat tabel rata-rata indikator"):
