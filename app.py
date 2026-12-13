@@ -6,8 +6,10 @@ import streamlit as st
 import plotly.express as px
 from streamlit_folium import st_folium
 
+JUDUL_DASHBOARD = "Dashboard Klasterisasi Sosial Ekonomi Provinsi Sumbar Tahun 2021–2025"
+
 st.set_page_config(
-    page_title="Dashboard Klasterisasi Sumatera Barat",
+    page_title="Klasterisasi Sosial Ekonomi Sumbar 2021–2025",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -18,9 +20,9 @@ PETA = "peta_sumbar.geojson"
 KOLOM_NAMA_PETA = "nama"
 
 # Warna klaster (harus berbeda satu sama lain agar peta terbaca):
-# indigo, biru langit, amber, teal, lavender, pink, abu, hijau muda, oranye, merah
-WARNA = ["#4F46E5", "#38BDF8", "#F59E0B", "#14B8A6", "#A78BFA",
-         "#F472B6", "#64748B", "#84CC16", "#F97316", "#EF4444"]
+# marun, emas, hijau tosca, biru baja, oranye bata, ungu, abu, hijau zaitun, mawar, hitam
+WARNA = ["#8C1D2F", "#E0A93B", "#0F766E", "#3B6FB6", "#C2410C",
+         "#7C5CBF", "#64748B", "#84A52C", "#D6527A", "#1C1A1D"]
 KOTA = {"padang", "sawahlunto", "padangpanjang", "bukittinggi", "payakumbuh", "pariaman"}
 
 # Basemap gratis tanpa API key
@@ -28,11 +30,13 @@ TILE_URL = ("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/"
             "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")
 TILE_ATTR = "Tiles &copy; Esri"
 
-# Tema: satu warna utama (indigo)
-C_DARK = "#1E1B4B"
-C_MAIN = "#4F46E5"
-C_LIGHT = "#6366F1"
-C_SOFT = "#EEF2FF"
+# Tema: marun (utama) + emas (aksen), terinspirasi songket Minang
+C_DARK = "#5E1220"
+C_MAIN = "#8C1D2F"
+C_LIGHT = "#A8283D"
+C_SOFT = "#F7E6E9"
+C_GOLD = "#E0A93B"
+C_INK = "#1C1A1D"
 
 BERANDA = "beranda"
 # kode halaman: (judul, deskripsi)
@@ -71,13 +75,15 @@ CFG = {"displayModeBar": False}   # sembunyikan toolbar Plotly
 st.markdown(
     """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
     html, body, [class*="css"], .stMarkdown, button, input {
-        font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif !important;
+        font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif !important;
     }
     .stApp {
         background:
-            radial-gradient(circle at 0% 0%, #EEF2FF 0, transparent 42%),
-            #F8FAFC;
+            radial-gradient(circle at 0% 0%, rgba(140,29,47,.06) 0, transparent 42%),
+            #F3F4F7;
     }
     header[data-testid="stHeader"] {background: transparent;}
     .block-container {padding-top: 1.6rem; padding-bottom: 2rem; max-width: 1400px;}
@@ -91,88 +97,94 @@ st.markdown(
 
     /* ---------- Banner Beranda ---------- */
     .hero-box {
-        position:relative; overflow:hidden; text-align:center;
-        background: linear-gradient(135deg, #3730A3 0%, #4F46E5 55%, #6366F1 100%);
-        border-radius:30px; padding:54px 30px 46px 30px; margin-bottom:36px;
-        box-shadow:0 22px 46px rgba(79,70,229,.30);
+        position:relative; overflow:hidden; text-align:left;
+        background: linear-gradient(135deg, #5E1220 0%, #8C1D2F 70%);
+        border-radius:24px; padding:48px 48px 40px 48px; margin-bottom:36px;
+        box-shadow:0 22px 46px rgba(94,18,32,.28);
     }
-    .hero-box::before {content:""; position:absolute; right:-80px; top:-100px;
-        width:340px; height:340px; border-radius:50%; background:rgba(255,255,255,.08);}
-    .hero-box::after {content:""; position:absolute; left:-90px; bottom:-130px;
-        width:320px; height:320px; border-radius:50%; background:rgba(255,255,255,.06);}
+    /* pola belah ketupat tipis ala songket di sisi kanan */
+    .hero-box::before {
+        content:""; position:absolute; inset:0 0 0 52%;
+        background:
+            repeating-linear-gradient(45deg,  rgba(224,169,59,.24) 0 2px, transparent 2px 28px),
+            repeating-linear-gradient(-45deg, rgba(224,169,59,.24) 0 2px, transparent 2px 28px);
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 65%);
+                mask-image: linear-gradient(90deg, transparent, #000 65%);
+        pointer-events:none;
+    }
     .hero-box > * {position:relative; z-index:1;}
-    .hero-tag {color:#C7D2FE; font-size:.8rem; font-weight:700; letter-spacing:.2em;
-        margin-bottom:16px;}
-    div.hero-box h1.hero-h {color:#FFFFFF !important; font-size:3.3rem; font-weight:800;
-        line-height:1.12; margin:0 0 18px 0; padding:0;}
-    .grad {background:linear-gradient(90deg,#FFFFFF,#C7D2FE);
-        -webkit-background-clip:text; background-clip:text;
-        -webkit-text-fill-color:transparent; color:transparent;}
-    .hero-p {color:rgba(255,255,255,.88); font-size:1.05rem; line-height:1.7;
-        max-width:640px; margin:0 auto 30px auto;}
-    .stats {display:inline-flex; background:rgba(255,255,255,.12);
-        border:1px solid rgba(255,255,255,.28); border-radius:20px;
-        backdrop-filter: blur(8px);}
-    .stat {padding:14px 36px; border-right:1px solid rgba(255,255,255,.22);}
-    .stat:last-child {border-right:none;}
-    .hs-v {color:#FFFFFF; font-size:1.9rem; font-weight:700; line-height:1.1;}
-    .hs-l {color:rgba(255,255,255,.8); font-size:.78rem; margin-top:2px;}
+    .hero-tag {display:inline-block; color:#FBE3A8; font-size:.88rem; font-weight:600;
+        padding:6px 16px; border-radius:999px; margin-bottom:18px;
+        background:rgba(224,169,59,.16); border:1px solid rgba(224,169,59,.55);}
+    div.hero-box h1.hero-h {
+        font-family:"Bricolage Grotesque", sans-serif !important;
+        color:#FFFFFF !important; font-size:3.3rem; font-weight:800;
+        line-height:1.08; letter-spacing:-.02em; margin:0 0 16px 0; padding:0;}
+    .hero-p {color:#F4DDE0; font-size:1.05rem; line-height:1.7;
+        max-width:560px; margin:0 0 30px 0;}
+    .stats {display:flex; gap:44px; flex-wrap:wrap;}
+    .stat {padding:0;}
+    .hs-v {font-family:"Bricolage Grotesque", sans-serif; color:#E0A93B;
+        font-size:2.3rem; font-weight:800; line-height:1.05;}
+    .hs-l {color:#F4DDE0; font-size:.85rem; margin-top:4px;}
 
-    .menu-t {text-align:center; color:#4F46E5; font-size:.8rem; font-weight:700;
-        letter-spacing:.18em; text-transform:uppercase; margin-bottom:16px;}
+    .menu-t {font-family:"Bricolage Grotesque", sans-serif; color:#1C1A1D;
+        font-size:1.35rem; font-weight:600; margin-bottom:14px;}
     .foot {text-align:center; color:#94A3B8; font-size:.78rem; margin-top:34px;}
 
     /* ---------- Kartu menu ---------- */
-    .nav-ic {width:58px; height:58px; border-radius:18px; display:grid; place-items:center;
-        margin-bottom:14px; background:#EEF2FF;}
-    .nav-t {color:#1E1B4B; font-weight:700; font-size:1.05rem; margin:0;}
-    .nav-d {color:#64748B; font-size:.82rem; margin:4px 0 14px 0; min-height:3.9em; line-height:1.5;}
-    div[class*="st-key-card_nav"] {transition: transform .18s ease, box-shadow .18s ease;}
+    .nav-ic {width:50px; height:50px; border-radius:12px; display:grid; place-items:center;
+        margin-bottom:14px; background:#F7E6E9;}
+    .nav-t {color:#1C1A1D; font-weight:700; font-size:1.05rem; margin:0;}
+    .nav-d {color:#5C5A60; font-size:.84rem; margin:4px 0 14px 0; min-height:3.9em; line-height:1.5;}
+    div[class*="st-key-card_nav"] {transition: border-color .15s ease, box-shadow .15s ease;}
     div[class*="st-key-card_nav"]:hover {
-        transform: translateY(-5px); box-shadow:0 16px 32px rgba(79,70,229,.20);
+        border-color:#8C1D2F !important; box-shadow:0 10px 24px rgba(140,29,47,.16);
     }
     div[class*="st-key-go_"] button {
-        background: linear-gradient(90deg, #4F46E5, #6366F1); border:none;
-        box-shadow:0 6px 14px rgba(79,70,229,.28);
+        background:#8C1D2F; border:none; box-shadow:none;
     }
     div[class*="st-key-go_"] button p {color:#FFFFFF !important;}
-    div[class*="st-key-go_"] button:hover {filter: brightness(1.08);}
+    div[class*="st-key-go_"] button:hover {background:#5E1220;}
+    div[class*="st-key-go_"] button:focus-visible {outline:3px solid #E0A93B; outline-offset:2px;}
 
     /* ---------- Banner halaman detail ---------- */
-    .ph {border-radius:22px; padding:22px 30px; margin:8px 0 18px 0;
-        background: linear-gradient(115deg, #3730A3, #4F46E5 60%, #6366F1);
-        box-shadow:0 12px 26px rgba(79,70,229,.22);}
-    .ph-t {color:#FFFFFF; font-size:1.8rem; font-weight:800; line-height:1.2;}
-    .ph-s {color:rgba(255,255,255,.88); font-size:.95rem; margin-top:3px;}
+    .ph {position:relative; overflow:hidden; border-radius:18px; padding:22px 30px; margin:8px 0 18px 0;
+        background: linear-gradient(115deg, #5E1220, #8C1D2F);
+        border-bottom:4px solid #E0A93B;
+        box-shadow:0 12px 26px rgba(94,18,32,.22);}
+    .ph-t {font-family:"Bricolage Grotesque", sans-serif; color:#FFFFFF;
+        font-size:1.8rem; font-weight:800; line-height:1.2;}
+    .ph-s {color:#F4DDE0; font-size:.95rem; margin-top:3px;}
 
     /* ---------- Kartu umum ---------- */
     div[class*="st-key-card_"] {
-        background:#fff !important; border:1px solid #E8EAF3 !important;
-        border-radius:20px !important; box-shadow:0 4px 18px rgba(30,27,75,.06);
+        background:#fff !important; border:1px solid #E3E5EB !important;
+        border-radius:14px !important; box-shadow:0 2px 10px rgba(28,26,29,.05);
         padding:12px 14px;
     }
-    .ct {color:#1E1B4B; font-weight:700; font-size:1.02rem; margin:0;}
-    .cs {color:#94A3B8; font-size:.78rem; margin:0 0 6px 0;}
+    .ct {color:#1C1A1D; font-weight:700; font-size:1.02rem; margin:0;}
+    .cs {color:#7A7880; font-size:.78rem; margin:0 0 6px 0;}
 
     /* ---------- Tombol ---------- */
-    div.stButton > button {border-radius:12px; font-weight:600; padding:.5rem 1.2rem;}
-    div.stButton > button:hover {border-color:#4F46E5; color:#4338CA;}
+    div.stButton > button {border-radius:10px; font-weight:600; padding:.5rem 1.2rem;}
+    div.stButton > button:hover {border-color:#8C1D2F; color:#8C1D2F;}
 
     /* ---------- Ciri klaster ---------- */
-    .cr {border-left:5px solid var(--acc); background:#F8FAFC; border-radius:12px;
+    .cr {border-left:5px solid var(--acc); background:#F8F8FA; border-radius:10px;
         padding:10px 14px; margin-bottom:10px;}
-    .cr-h {display:flex; align-items:center; gap:8px; color:#1E1B4B; font-size:.9rem;}
+    .cr-h {display:flex; align-items:center; gap:8px; color:#1C1A1D; font-size:.9rem;}
     .cr-n {margin-left:auto; background:var(--acc); color:#fff; font-size:.7rem;
         font-weight:700; padding:1px 9px; border-radius:999px;}
     .cr-t {font-size:.76rem; color:#475569; margin-top:4px; line-height:1.55;}
     .tag {display:inline-block; font-size:.66rem; font-weight:700; padding:0 6px;
         border-radius:5px; margin-right:3px;}
-    .tag-up {background:#E0E7FF; color:#3730A3;}
-    .tag-dn {background:#F1F5F9; color:#475569;}
+    .tag-up {background:#F7E6E9; color:#5E1220;}
+    .tag-dn {background:#ECEDF1; color:#475569;}
     .dot {width:11px; height:11px; border-radius:50%; background:var(--acc); flex:none;}
 
-    iframe {border-radius:14px;}
-    h2, h3, h4 {color:#1E1B4B;}
+    iframe {border-radius:12px;}
+    h2, h3, h4 {color:#1C1A1D;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -242,7 +254,7 @@ def rapikan(fig, tinggi):
     fig.update_layout(
         template="plotly_white", height=tinggi,
         margin=dict(l=8, r=8, t=10, b=8),
-        font=dict(family="Segoe UI, sans-serif", size=12),
+        font=dict(family="Plus Jakarta Sans, Segoe UI, sans-serif", size=12),
         legend=dict(orientation="h", yanchor="top", y=-0.08, x=0.5, xanchor="center"),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
     )
@@ -297,10 +309,10 @@ def tampil_peta(tinggi):
         style_function=lambda f: {
             "fillColor": WARNA[f["properties"]["Klaster"] - 1],
             "color": "#FFFFFF", "weight": 1.3, "fillOpacity": 0.9},
-        highlight_function=lambda f: {"weight": 3, "color": "#1E1B4B", "fillOpacity": 1},
+        highlight_function=lambda f: {"weight": 3, "color": C_INK, "fillOpacity": 1},
         tooltip=folium.GeoJsonTooltip(
             fields=["Wilayah", "Klaster"], aliases=["Wilayah:", "Klaster:"], sticky=True,
-            style=("background-color:white; color:#1E1B4B; font-family:sans-serif; "
+            style=("background-color:white; color:#1C1A1D; font-family:sans-serif; "
                    "font-size:13px; padding:8px 12px; border-radius:10px; "
                    "box-shadow:0 2px 8px rgba(0,0,0,.25);")),
     ).add_to(m)
@@ -331,7 +343,7 @@ def fig_radar(tinggi):
 
 
 def fig_heat(tinggi):
-    skala = [[0, "#CBD5E1"], [0.5, "#F8FAFC"], [1, "#4338CA"]]
+    skala = [[0, "#CBD5E1"], [0.5, "#FAF7F5"], [1, C_MAIN]]
     fig = px.imshow(z_lab.T, aspect="auto", text_auto=".2f",
                     color_continuous_scale=skala, color_continuous_midpoint=0,
                     labels=dict(color="Skor-z"))
@@ -357,11 +369,11 @@ def fig_pca(tinggi):
 def fig_dbi(tinggi):
     fig = px.area(dbi, x="K", y="DBI", markers=True)
     fig.update_traces(line=dict(color=C_MAIN, width=3),
-                      fillcolor="rgba(79,70,229,.12)", marker=dict(size=8))
+                      fillcolor="rgba(140,29,47,.12)", marker=dict(size=8))
     fig.add_scatter(
         x=[k_opt], y=[float(dbi.loc[dbi["K"] == k_opt, "DBI"].iloc[0])],
-        mode="markers", marker=dict(size=16, color=C_DARK,
-                                    line=dict(width=2, color="white")),
+        mode="markers", marker=dict(size=16, color=C_GOLD,
+                                    line=dict(width=2, color=C_DARK)),
         name="K optimal")
     fig.update_xaxes(dtick=1)
     return rapikan(fig, tinggi)
@@ -412,9 +424,8 @@ if halaman == BERANDA:
     st.markdown(
         f"""
         <div class="hero-box">
-            <div class="hero-tag">DASHBOARD ANALISIS</div>
-            <h1 class="hero-h">Klasterisasi Kabupaten/Kota<br>
-                <span class="grad">Sumatera Barat</span></h1>
+            <span class="hero-tag">{JUDUL_DASHBOARD}</span>
+            <h1 class="hero-h">Klasterisasi Kabupaten/Kota<br>Sumatera Barat</h1>
             <div class="hero-p">Pengelompokan {len(klaster)} wilayah berdasarkan indikator
             sosial-ekonomi rata-rata 2021–2025 dengan metode K-Means.</div>
             <div class="stats">
@@ -469,7 +480,7 @@ elif halaman == "profil":
             st.plotly_chart(fig_radar(440), use_container_width=True, config=CFG)
     with b_:
         with kartu("heat"):
-            judul("Peta Panas", "Indigo pekat di atas rata-rata, abu-biru di bawah")
+            judul("Peta Panas", "Marun pekat di atas rata-rata, abu-biru di bawah")
             st.plotly_chart(fig_heat(440), use_container_width=True, config=CFG)
     with st.expander("Lihat tabel rata-rata indikator"):
         profil = profil_num.round(4)
@@ -494,7 +505,7 @@ elif halaman == "dbi":
     kiri, kanan = st.columns([2, 1], gap="large")
     with kiri:
         with kartu("dbi"):
-            judul("Nilai DBI menurut K", "Titik gelap = K optimal")
+            judul("Nilai DBI menurut K", "Titik emas = K optimal")
             st.plotly_chart(fig_dbi(420), use_container_width=True, config=CFG)
     with kanan:
         with kartu("dbi_tabel"):
