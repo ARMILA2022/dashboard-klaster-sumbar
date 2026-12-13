@@ -7,7 +7,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from streamlit_folium import st_folium
 
-LABEL_DASHBOARD = "Dashboard 2021–2025"
+LABEL_DASHBOARD = "Potret Wilayah Sumbar 2021–2025"
 
 st.set_page_config(
     page_title="Klasterisasi Sosial Ekonomi Sumbar 2021–2025",
@@ -83,8 +83,12 @@ st.markdown(
     }
     .stApp {
         background:
-            radial-gradient(circle at 0% 0%, rgba(140,29,47,.06) 0, transparent 42%),
-            #F3F4F7;
+            repeating-linear-gradient(45deg,  rgba(140,29,47,.035) 0 1px, transparent 1px 46px),
+            repeating-linear-gradient(-45deg, rgba(140,29,47,.035) 0 1px, transparent 1px 46px),
+            radial-gradient(circle at 0% 0%, rgba(140,29,47,.08) 0, transparent 42%),
+            radial-gradient(circle at 100% 100%, rgba(224,169,59,.10) 0, transparent 40%),
+            linear-gradient(180deg, #F8F2F3 0%, #EFF1F5 100%);
+        background-attachment: fixed;
     }
     header[data-testid="stHeader"] {background: transparent;}
     .block-container {padding-top: 1.6rem; padding-bottom: 2rem; max-width: 1400px;}
@@ -204,6 +208,21 @@ st.markdown(
     .pk-a {font-size:.74rem; color:#7A7880; margin-top:10px; line-height:1.5;
         border-top:1px dashed #E3E5EB; padding-top:8px;}
 
+    .pk-top {display:flex; align-items:baseline; gap:8px; margin:8px 0 14px 0;}
+    .pk-big {font-family:"Bricolage Grotesque", sans-serif; font-size:2.6rem;
+        font-weight:800; color:var(--acc); line-height:1;}
+    .pk-top .pk-m {margin:0; font-size:.9rem;}
+    .pk-k {font-size:.78rem; color:#5C5A60; font-weight:600;}
+    .meter {position:relative; height:9px; border-radius:99px; background:#ECEDF1;
+        margin:8px 0 4px 0;}
+    .meter::before {content:""; position:absolute; left:50%; top:-3px; width:2px;
+        height:15px; background:#9A98A0; z-index:2;}
+    .meter-f {position:absolute; top:0; height:100%; background:var(--acc); border-radius:99px;}
+    .meter-l {display:flex; justify-content:space-between; font-size:.66rem;
+        color:#8A8890; margin-bottom:12px;}
+    .chip {display:inline-block; font-size:.72rem; padding:2px 9px; margin:0 4px 5px 0;
+        border-radius:999px; background:#F3F4F7; color:#3B3A3F;}
+    .pk-a {border-top:none !important; padding-top:10px !important;}
     iframe {border-radius:12px;}
     h2, h3, h4 {color:#1C1A1D;}
     </style>
@@ -381,21 +400,35 @@ def tampil_peta(tinggi):
     st_folium(m, height=tinggi, use_container_width=True, returned_objects=[])
 
 
-def fig_heat(tinggi):
-    m = max(abs(float(gz.values.min())), abs(float(gz.values.max())))
-    fig = go.Figure(go.Heatmap(
-        z=gz.T.values,
-        x=[f"Klaster {int(c)}<br>{nama_klaster[int(c)]}" for c in gz.index],
-        y=[label_ind(x) for x in gz.columns],
-        text=profil_num.T.round(2).values, texttemplate="%{text}",
-        colorscale=[[0, "#CBD5E1"], [0.5, "#FAF7F5"], [1, C_MAIN]],
-        zmin=-m, zmax=m, xgap=3, ygap=3,
-        hovertemplate="%{y}<br>%{x}<br>Rata-rata: %{text}<extra></extra>",
-        colorbar=dict(title="", tickvals=[-m, 0, m],
-                      ticktext=["Lebih buruk", "Rata-rata", "Lebih baik"], len=0.8)))
-    fig.update_yaxes(autorange="reversed")
-    fig.update_xaxes(side="top")
-    return rapikan(fig, tinggi)
+def fig_titik(tinggi):
+    """Satu baris per indikator; titik berwarna = klaster. Kanan = lebih baik."""
+    m = max(abs(float(gz.values.min())), abs(float(gz.values.max()))) + 0.4
+    inds = [label_ind(x) for x in gz.columns]
+    gx, gy = [], []
+    for col, nm in zip(gz.columns, inds):
+        gx += [float(gz[col].min()), float(gz[col].max()), None]
+        gy += [nm, nm, None]
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=gx, y=gy, mode="lines", hoverinfo="skip",
+                             showlegend=False, line=dict(color="#D5D7DE", width=4)))
+    for c in gz.index:
+        c = int(c)
+        fig.add_trace(go.Scatter(
+            x=gz.loc[c].values, y=inds, mode="markers", name=label_k[c],
+            marker=dict(size=18, color=WARNA[c - 1], line=dict(width=2.5, color="white")),
+            customdata=profil_num.loc[c].values,
+            hovertemplate="%{y}<br>" + label_k[c] + "<br>Rata-rata: %{customdata:.2f}<extra></extra>"))
+    fig.add_vline(x=0, line=dict(color="#9A98A0", width=1.5, dash="dot"))
+    fig.update_xaxes(range=[-m, m], showticklabels=False, zeroline=False, showgrid=False)
+    fig.update_yaxes(autorange="reversed", gridcolor="#EEF0F4", tickfont=dict(size=13))
+    for x, t, anc in [(-m, "◀ lebih buruk dari rata-rata", "left"),
+                      (0, "rata-rata", "center"),
+                      (m, "lebih baik dari rata-rata ▶", "right")]:
+        fig.add_annotation(x=x, y=1.06, xref="x", yref="paper", text=t, showarrow=False,
+                           xanchor=anc, font=dict(size=12, color="#5C5A60"))
+    fig = rapikan(fig, tinggi)
+    fig.update_layout(margin=dict(l=8, r=8, t=50, b=8), hovermode="closest")
+    return fig
 
 
 def fig_pca(tinggi):
@@ -521,35 +554,47 @@ elif halaman == "peta":
 elif halaman == "profil":
     header_halaman("Profil Klaster", "Seperti apa kondisi wilayah di tiap klaster?")
     st.markdown(
-        '<div class="how"><b>Cara membaca:</b> semua perbandingan memakai satu aturan, '
-        'yaitu <b>makin pekat atau makin ke luar = kondisi makin baik</b> dibanding rata-rata '
-        'seluruh wilayah. Untuk kemiskinan, pengangguran, dan ketimpangan, skornya sudah '
-        'dibalik, jadi angka kecil di indikator itu dihitung sebagai kondisi baik.</div>',
+        '<div class="how"><b>Cara membaca:</b> kartu di bawah merangkum tiap klaster, '
+        'lalu grafik titik membandingkan semuanya. <b>Titik di kanan = kondisi lebih baik</b> '
+        'dari rata-rata seluruh wilayah, titik di kiri = lebih buruk. Warna titik sama dengan '
+        'warna klaster di peta.</div>',
         unsafe_allow_html=True)
 
+    skor_k = gz.mean(axis=1)
+    mx = max(float(skor_k.abs().max()), 0.5)
     kartu_html = ""
     for c in range(1, k + 1):
         unggul, lemah = ringkas(c)
-        anggota = ", ".join(klaster[klaster == c].index)
+        sk = float(skor_k.loc[c])
+        lebar = min(abs(sk) / mx, 1) * 50
+        posisi = f"left:50%; width:{lebar:.1f}%" if sk >= 0 else f"right:50%; width:{lebar:.1f}%"
+        sk_txt = f"{sk:+.2f}".replace(".", ",")
+        chips = "".join(f'<span class="chip">{n}</span>' for n in klaster[klaster == c].index)
         kartu_html += (
             f'<div class="pk" style="--acc:{WARNA[c-1]}">'
             f'<div class="pk-h"><span class="dot"></span>Klaster {c}</div>'
             f'<div class="pk-n">{nama_klaster[c]}</div>'
-            f'<div class="pk-m">{int((klaster == c).sum())} wilayah</div>'
+            f'<div class="pk-top"><span class="pk-big">{int((klaster == c).sum())}</span>'
+            f'<span class="pk-m">kabupaten/kota</span></div>'
+            f'<div class="pk-k">Kondisi keseluruhan: {sk_txt}</div>'
+            f'<div class="meter"><div class="meter-f" style="{posisi}"></div></div>'
+            f'<div class="meter-l"><span>Lebih buruk</span><span>Rata-rata</span>'
+            f'<span>Lebih baik</span></div>'
             f'<div class="pk-r"><span>Unggul di</span>{", ".join(unggul) or "Belum ada yang menonjol"}</div>'
             f'<div class="pk-r"><span>Perlu perhatian</span>{", ".join(lemah) or "Belum ada yang menonjol"}</div>'
-            f'<div class="pk-a">{anggota}</div></div>')
+            f'<div class="pk-a">{chips}</div></div>')
     st.markdown(f'<div class="pk-grid" style="--n:{k}">{kartu_html}</div>',
                 unsafe_allow_html=True)
 
     st.write("")
-    with kartu("heat"):
+    with kartu("titik"):
         judul("Perbandingan Tiap Indikator",
-              "Angka = rata-rata asli, warna = kondisi dibanding wilayah lain")
-        st.plotly_chart(fig_heat(460), use_container_width=True, config=CFG)
-    st.caption("Nama kelompok (paling maju, menengah, paling tertinggal) dihitung otomatis "
-               "dari rata-rata skor kondisi semua indikator.")
-    with st.expander("Lihat tabel rata-rata indikator"):
+              "Arahkan kursor ke titik untuk melihat angka rata-rata aslinya")
+        st.plotly_chart(fig_titik(470), use_container_width=True, config=CFG)
+    st.caption("Nama kelompok dihitung otomatis dari rata-rata skor kondisi semua indikator. "
+               "Kemiskinan, pengangguran, dan ketimpangan sudah dibalik agar kanan selalu berarti "
+               "lebih baik. Catatan: pengangguran rendah belum tentu berarti ekonomi sehat.")
+    with st.expander("Lihat angka rata-rata asli tiap indikator"):
         profil = profil_num.round(4)
         profil.index = [f"Klaster {int(i)} · {nama_klaster[int(i)]}" for i in profil.index]
         profil["Jumlah wilayah"] = klaster.value_counts().sort_index().values
