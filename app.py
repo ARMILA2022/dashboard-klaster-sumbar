@@ -17,8 +17,9 @@ DATA = "data_dashboard.xlsx"
 PETA = "peta_sumbar.geojson"
 KOLOM_NAMA_PETA = "nama"
 
-WARNA = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00",
-         "#56B4E9", "#F0E442", "#999999", "#882255", "#44AA99"]
+# Palet klaster: indigo, amber, emerald, pink, cyan, violet, orange, slate, lime, red
+WARNA = ["#6366F1", "#F59E0B", "#10B981", "#EC4899", "#06B6D4",
+         "#8B5CF6", "#F97316", "#64748B", "#84CC16", "#EF4444"]
 KOTA = {"padang", "sawahlunto", "padangpanjang", "bukittinggi", "payakumbuh", "pariaman"}
 
 # Basemap gratis tanpa API key
@@ -44,104 +45,90 @@ st.markdown(
     html, body, [class*="css"], .stMarkdown, button, input {
         font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif !important;
     }
-    .stApp {background: #F1F4F9;}
+    .stApp {background: #F8FAFC;}
     header[data-testid="stHeader"] {background: transparent;}
-    .block-container {padding-top: 1rem; padding-bottom: 2rem; max-width: 1600px;}
+    .block-container {padding-top: 1.2rem; padding-bottom: 2rem; max-width: 1500px;}
     #MainMenu, footer {visibility: hidden;}
 
-    /* ---------- Sidebar ---------- */
-    section[data-testid="stSidebar"] {background: #0F172A;}
-    section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3, section[data-testid="stSidebar"] label p,
-    section[data-testid="stSidebar"] .stMarkdown p,
-    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {color:#E2E8F0 !important;}
-    section[data-testid="stSidebar"] div[role="radiogroup"] label p {
-        font-weight:600; font-size:.95rem;
-    }
-    .brand {display:flex; align-items:center; gap:10px; margin-bottom:18px;}
+    /* ---------- Sidebar terang ---------- */
+    section[data-testid="stSidebar"] {background:#FFFFFF; border-right:1px solid #E2E8F0;}
+    .brand {display:flex; align-items:center; gap:10px; margin-bottom:16px;}
     .brand-ic {width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
-        background:linear-gradient(135deg,#14B8A6,#0EA5E9); font-size:1.3rem;}
-    .brand-t {color:#fff; font-weight:700; line-height:1.15; font-size:1rem;}
+        background:linear-gradient(135deg,#6366F1,#8B5CF6); font-size:1.3rem;}
+    .brand-t {color:#1E1B4B; font-weight:700; line-height:1.15; font-size:1rem;}
     .brand-s {color:#94A3B8; font-size:.72rem;}
-    .sb-label {color:#64748B; font-size:.7rem; font-weight:700; letter-spacing:.08em;
-        text-transform:uppercase; margin:14px 0 4px 0;}
-    .sb-box {background:#1E293B; border:1px solid #334155; border-radius:12px;
-        padding:12px 14px; margin-top:14px; color:#CBD5E1; font-size:.8rem; line-height:1.5;}
+    .sb-label {color:#94A3B8; font-size:.7rem; font-weight:700; letter-spacing:.08em;
+        text-transform:uppercase; margin:16px 0 4px 0;}
+    .sb-box {background:#EEF2FF; border:1px solid #E0E7FF; border-radius:12px;
+        padding:12px 14px; margin-top:14px; color:#3730A3; font-size:.8rem; line-height:1.5;}
 
-    /* ---------- Hero (Beranda) ---------- */
+    /* ---------- Hero Beranda ---------- */
     .hero {
-        position:relative; overflow:hidden;
-        background: linear-gradient(115deg, #0F172A 0%, #115E59 60%, #14B8A6 130%);
-        border-radius:22px; padding:40px 44px; margin-bottom:18px;
-        box-shadow:0 10px 30px rgba(15,23,42,.22);
+        background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 75%);
+        border:1px solid #E0E7FF; border-radius:24px;
+        padding:52px 52px 40px 52px; margin-bottom:26px;
     }
-    .hero::before {content:""; position:absolute; right:-70px; top:-90px;
-        width:320px; height:320px; border-radius:50%; background:rgba(255,255,255,.07);}
-    .hero::after {content:""; position:absolute; right:150px; bottom:-130px;
-        width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.05);}
-    .hero-tag {color:#5EEAD4; font-size:.78rem; font-weight:700; letter-spacing:.14em;
-        margin-bottom:10px;}
-    .hero h1 {color:#fff; font-size:2.5rem; font-weight:700; line-height:1.15;
-        margin:0 0 12px 0; padding:0;}
-    .hero p {color:#CBD5E1; font-size:1rem; max-width:720px; margin:0 0 18px 0; line-height:1.6;}
-    .chip {display:inline-block; background:rgba(255,255,255,.12);
-        border:1px solid rgba(255,255,255,.22); color:#fff; border-radius:999px;
-        padding:4px 14px; font-size:.76rem; font-weight:600; margin-right:8px;}
+    .hero-tag {color:#4F46E5; font-size:.78rem; font-weight:700; letter-spacing:.14em;
+        margin-bottom:12px;}
+    .hero h1 {color:#1E1B4B; font-size:2.7rem; font-weight:700; line-height:1.15;
+        margin:0 0 14px 0; padding:0;}
+    .hero p {color:#475569; font-size:1.02rem; max-width:680px; margin:0; line-height:1.65;}
+    .hero-stats {display:flex; gap:48px; margin-top:32px; flex-wrap:wrap;}
+    .hs-v {color:#1E1B4B; font-size:2.1rem; font-weight:700; line-height:1.1;}
+    .hs-l {color:#64748B; font-size:.8rem; margin-top:2px;}
 
     /* ---------- Topbar halaman detail ---------- */
     .topbar {
-        background: linear-gradient(110deg, #0F172A 0%, #115E59 100%);
-        border-radius:16px; padding:16px 26px; margin-bottom:16px;
-        box-shadow:0 6px 18px rgba(15,23,42,.18);
+        background:#FFFFFF; border:1px solid #E5EAF0; border-left:6px solid #6366F1;
+        border-radius:14px; padding:14px 24px; margin-bottom:16px;
     }
-    .tb-title {color:#fff; font-size:1.4rem; font-weight:700; line-height:1.2;}
-    .tb-sub {color:#99F6E4; font-size:.85rem; margin-top:2px;}
+    .tb-title {color:#1E1B4B; font-size:1.4rem; font-weight:700; line-height:1.2;}
+    .tb-sub {color:#64748B; font-size:.85rem; margin-top:2px;}
 
     /* ---------- KPI ---------- */
     .kpi {
         background:#fff; border-radius:16px; padding:14px 18px; min-height:112px;
         border:1px solid #E5EAF0; border-left:5px solid var(--acc);
-        box-shadow:0 1px 3px rgba(16,24,40,.06);
+        box-shadow:0 1px 3px rgba(16,24,40,.05);
     }
     .kpi-top {display:flex; justify-content:space-between; align-items:center;}
     .kpi-l {color:#64748B; font-size:.72rem; font-weight:700; letter-spacing:.06em;
         text-transform:uppercase; white-space:nowrap;}
     .kpi-ic {width:32px; height:32px; border-radius:10px; display:grid; place-items:center;
         background:var(--acc); color:#fff; font-size:1rem; flex:none;}
-    .kpi-v {color:#0F172A; font-size:2rem; font-weight:700; line-height:1.15; margin-top:4px;}
+    .kpi-v {color:#1E1B4B; font-size:2rem; font-weight:700; line-height:1.15; margin-top:4px;}
     .kpi-s {color:#94A3B8; font-size:.75rem; margin-top:2px;}
 
     /* ---------- Kartu ---------- */
     div[class*="st-key-card_"] {
         background:#fff !important; border:1px solid #E5EAF0 !important;
-        border-radius:16px !important; box-shadow:0 1px 3px rgba(16,24,40,.06);
+        border-radius:16px !important; box-shadow:0 1px 3px rgba(16,24,40,.05);
         padding:6px 8px;
     }
-    .ct {color:#0F172A; font-weight:700; font-size:1rem; margin:0;}
+    .ct {color:#1E1B4B; font-weight:700; font-size:1rem; margin:0;}
     .cs {color:#94A3B8; font-size:.76rem; margin:0 0 6px 0;}
-    .nav-ic {font-size:1.8rem; margin-bottom:2px;}
-    .nav-t {color:#0F172A; font-weight:700; font-size:.98rem; margin:0;}
-    .nav-d {color:#64748B; font-size:.78rem; margin:2px 0 8px 0; min-height:2.4em; line-height:1.4;}
+    .nav-ic {width:46px; height:46px; border-radius:14px; background:#EEF2FF;
+        display:grid; place-items:center; font-size:1.4rem; margin-bottom:10px;}
+    .nav-t {color:#1E1B4B; font-weight:700; font-size:.98rem; margin:0;}
+    .nav-d {color:#64748B; font-size:.78rem; margin:2px 0 10px 0; min-height:2.8em; line-height:1.45;}
+    div.stButton > button {border-radius:10px; font-weight:600;}
+    div.stButton > button:hover {border-color:#6366F1; color:#4F46E5;}
 
-    /* ---------- Ciri & temuan ---------- */
+    /* ---------- Ciri klaster ---------- */
     .cr {border-left:5px solid var(--acc); background:#F8FAFC; border-radius:10px;
         padding:9px 12px; margin-bottom:9px;}
-    .cr-h {display:flex; align-items:center; gap:8px; color:#0F172A; font-size:.88rem;}
+    .cr-h {display:flex; align-items:center; gap:8px; color:#1E1B4B; font-size:.88rem;}
     .cr-n {margin-left:auto; background:var(--acc); color:#fff; font-size:.7rem;
         font-weight:700; padding:1px 9px; border-radius:999px;}
     .cr-t {font-size:.75rem; color:#475569; margin-top:4px; line-height:1.5;}
     .tag {display:inline-block; font-size:.66rem; font-weight:700; padding:0 6px;
         border-radius:5px; margin-right:3px;}
-    .tag-up {background:#FEE2E2; color:#B91C1C;}
-    .tag-dn {background:#DBEAFE; color:#1D4ED8;}
+    .tag-up {background:#FEF3C7; color:#B45309;}
+    .tag-dn {background:#E0E7FF; color:#4338CA;}
     .dot {width:11px; height:11px; border-radius:50%; background:var(--acc); flex:none;}
-    .find {display:flex; gap:10px; align-items:flex-start; padding:8px 0;
-        border-bottom:1px dashed #E2E8F0; font-size:.84rem; color:#334155; line-height:1.5;}
-    .find:last-child {border-bottom:none;}
-    .find-ic {font-size:1.1rem; flex:none;}
 
     iframe {border-radius:12px;}
-    h2, h3, h4 {color:#0F172A;}
+    h2, h3, h4 {color:#1E1B4B;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -267,7 +254,6 @@ ciri = {}
 for c in zc.index:
     s = zc.loc[c].sort_values()
     ciri[int(c)] = (list(s.index[-2:][::-1]), list(s.index[:2]))
-ukuran = klaster.value_counts().sort_index()
 
 z_lab = zc.copy()
 z_lab.index = [f"Klaster {int(i)}" for i in z_lab.index]
@@ -294,10 +280,10 @@ def tampil_peta(tinggi):
         style_function=lambda f: {
             "fillColor": WARNA[f["properties"]["Klaster"] - 1],
             "color": "#FFFFFF", "weight": 1.3, "fillOpacity": 0.9},
-        highlight_function=lambda f: {"weight": 3, "color": "#0F172A", "fillOpacity": 1},
+        highlight_function=lambda f: {"weight": 3, "color": "#1E1B4B", "fillOpacity": 1},
         tooltip=folium.GeoJsonTooltip(
             fields=["Wilayah", "Klaster"], aliases=["Wilayah:", "Klaster:"], sticky=True,
-            style=("background-color:white; color:#0F172A; font-family:sans-serif; "
+            style=("background-color:white; color:#1E1B4B; font-family:sans-serif; "
                    "font-size:13px; padding:8px 12px; border-radius:10px; "
                    "box-shadow:0 2px 8px rgba(0,0,0,.25);")),
     ).add_to(m)
@@ -316,18 +302,6 @@ def tampil_peta(tinggi):
     st_folium(m, height=tinggi, use_container_width=True, returned_objects=[])
 
 
-def fig_donut(tinggi):
-    dn = ukuran.rename_axis("c").reset_index(name="n")
-    dn["Klaster"] = dn["c"].map(lambda c: f"Klaster {int(c)}")
-    fig = px.pie(dn, names="Klaster", values="n", hole=0.62, color="Klaster",
-                 color_discrete_map=peta_warna)
-    fig.update_traces(textinfo="value", textfont_size=13,
-                      marker=dict(line=dict(color="#FFFFFF", width=3)))
-    fig.add_annotation(text=f"<b>{len(klaster)}</b><br>wilayah", showarrow=False,
-                       font=dict(size=17, color="#0F172A"))
-    return rapikan(fig, tinggi)
-
-
 def fig_radar(tinggi):
     long = z_lab.reset_index().melt(id_vars="Klaster", var_name="Indikator",
                                     value_name="Skor-z")
@@ -340,8 +314,9 @@ def fig_radar(tinggi):
 
 
 def fig_heat(tinggi):
+    skala = [[0, "#4F46E5"], [0.5, "#F8FAFC"], [1, "#F59E0B"]]
     fig = px.imshow(z_lab.T, aspect="auto", text_auto=".2f",
-                    color_continuous_scale="RdBu_r", color_continuous_midpoint=0,
+                    color_continuous_scale=skala, color_continuous_midpoint=0,
                     labels=dict(color="Skor-z"))
     fig.update_xaxes(side="top")
     return rapikan(fig, tinggi)
@@ -364,15 +339,15 @@ def fig_pca(tinggi):
 
 def fig_dbi(tinggi):
     fig = px.area(dbi, x="K", y="DBI", markers=True)
-    fig.update_traces(line=dict(color="#14B8A6", width=3),
-                      fillcolor="rgba(20,184,166,.15)", marker=dict(size=8))
+    fig.update_traces(line=dict(color="#6366F1", width=3),
+                      fillcolor="rgba(99,102,241,.14)", marker=dict(size=8))
     fig.add_scatter(
         x=[k_opt], y=[float(dbi.loc[dbi["K"] == k_opt, "DBI"].iloc[0])],
-        mode="markers", marker=dict(size=16, color="#F97316",
+        mode="markers", marker=dict(size=16, color="#F59E0B",
                                     line=dict(width=2, color="white")),
         name="K optimal")
     fig.add_scatter(x=[k], y=[dbi_k], mode="markers",
-                    marker=dict(size=10, color="#0F172A", symbol="diamond"),
+                    marker=dict(size=10, color="#1E1B4B", symbol="diamond"),
                     name="K terpilih")
     fig.update_xaxes(dtick=1)
     return rapikan(fig, tinggi)
@@ -419,79 +394,40 @@ out.insert(0, "Klaster", klaster)
 
 # ================================================================== HALAMAN: BERANDA
 if halaman == BERANDA:
+    dbi_txt = f"{dbi_k:.4f}".replace(".", ",")
     st.markdown(
         f"""
         <div class="hero">
             <div class="hero-tag">DASHBOARD ANALISIS</div>
             <h1>Klasterisasi Kabupaten/Kota<br>Sumatera Barat</h1>
-            <p>Dashboard ini mengelompokkan {len(klaster)} kabupaten/kota di Sumatera Barat
-            berdasarkan indikator sosial-ekonomi rata-rata 2021–2025 menggunakan metode
-            K-Means. Pilih jumlah klaster di sidebar, lalu jelajahi hasilnya melalui menu.</p>
-            <span class="chip">K-Means</span><span class="chip">Rata-rata 2021–2025</span>
-            <span class="chip">Davies-Bouldin Index</span>
+            <p>Pengelompokan {len(klaster)} wilayah berdasarkan indikator sosial-ekonomi
+            rata-rata 2021–2025 dengan metode K-Means. Pilih jumlah klaster di sidebar,
+            lalu jelajahi hasilnya melalui menu di bawah.</p>
+            <div class="hero-stats">
+                <div><div class="hs-v">{len(klaster)}</div><div class="hs-l">Wilayah</div></div>
+                <div><div class="hs-v">{k}</div><div class="hs-l">Klaster (K)</div></div>
+                <div><div class="hs-v">{dbi_txt}</div><div class="hs-l">Nilai DBI</div></div>
+                <div><div class="hs-v">{k_opt}</div><div class="hs-l">K optimal</div></div>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
     peringatan_peta()
 
-    k1, k2, k3, k4 = st.columns(4)
-    k1.markdown(kpi("📍", "Wilayah", len(klaster), "Kabupaten/Kota dianalisis", "#0EA5E9"),
+    st.markdown('<p class="ct" style="margin-bottom:8px">Jelajahi analisis</p>',
                 unsafe_allow_html=True)
-    k2.markdown(kpi("🧩", "Klaster (K)", k, "Jumlah klaster dipilih", "#14B8A6"),
-                unsafe_allow_html=True)
-    k3.markdown(kpi("📐", "Nilai DBI", f"{dbi_k:.4f}".replace(".", ","),
-                    "Semakin kecil semakin baik", "#F97316"), unsafe_allow_html=True)
-    k4.markdown(kpi("🏆", "K optimal", k_opt,
-                    "✓ sedang dipilih" if k == k_opt else "DBI terkecil", "#EAB308"),
-                unsafe_allow_html=True)
-    st.write("")
-
-    # ---- menu cepat ----
-    st.markdown('<p class="ct" style="margin-bottom:6px">Jelajahi analisis</p>',
-                unsafe_allow_html=True)
-    nav_ikon = {h: h.split(" ")[0] for h in DESKRIPSI}
     cols = st.columns(len(DESKRIPSI))
     for col, (h, desk) in zip(cols, DESKRIPSI.items()):
         with col:
             with kartu(f"nav{HALAMAN.index(h)}"):
-                nama = h.split(" ", 1)[1]
+                ikon, nama = h.split(" ", 1)
                 st.markdown(
-                    f'<div class="nav-ic">{nav_ikon[h]}</div>'
+                    f'<div class="nav-ic">{ikon}</div>'
                     f'<p class="nav-t">{nama}</p><p class="nav-d">{desk}</p>',
                     unsafe_allow_html=True)
                 st.button("Buka →", key=f"go_{HALAMAN.index(h)}",
                           on_click=pindah, args=(h,), use_container_width=True)
-    st.write("")
-
-    # ---- ringkasan ----
-    kiri, kanan = st.columns([6.2, 3.8])
-    with kiri:
-        with kartu("peta_ringkas"):
-            judul("Ringkasan Peta Klaster", "Arahkan kursor ke wilayah untuk melihat detail")
-            tampil_peta(520)
-    with kanan:
-        with kartu("komposisi"):
-            judul("Komposisi Klaster", "Jumlah wilayah pada tiap klaster")
-            st.plotly_chart(fig_donut(240), use_container_width=True)
-        with kartu("temuan"):
-            judul("Temuan Utama")
-            besar, kecil = int(ukuran.idxmax()), int(ukuran.idxmin())
-            n_kecil = int(ukuran.min())
-            anggota_kecil = ", ".join(klaster[klaster == kecil].index)
-            ket_kecil = (f" yaitu {anggota_kecil}" if n_kecil <= 3 else "")
-            dbi_min = f"{float(dbi['DBI'].min()):.4f}".replace(".", ",")
-            st.markdown(
-                f"""
-                <div class="find"><span class="find-ic">🏆</span><div>K optimal menurut DBI
-                    adalah <b>{k_opt}</b> dengan nilai DBI <b>{dbi_min}</b>.</div></div>
-                <div class="find"><span class="find-ic">🟦</span><div>Klaster terbesar:
-                    <b>Klaster {besar}</b> ({int(ukuran.max())} wilayah).</div></div>
-                <div class="find"><span class="find-ic">🔹</span><div>Klaster terkecil:
-                    <b>Klaster {kecil}</b> ({n_kecil} wilayah){ket_kecil}.</div></div>
-                """,
-                unsafe_allow_html=True,
-            )
 
 # ================================================================== HALAMAN: PETA
 elif halaman == "🗺️ Peta Klaster":
@@ -522,7 +458,7 @@ elif halaman == "📊 Profil Klaster":
             st.plotly_chart(fig_radar(430), use_container_width=True)
     with b_:
         with kartu("heat"):
-            judul("Peta Panas Indikator", "Merah di atas rata-rata, biru di bawah rata-rata")
+            judul("Peta Panas Indikator", "Oranye di atas rata-rata, biru-ungu di bawah rata-rata")
             st.plotly_chart(fig_heat(430), use_container_width=True)
     with kartu("rata"):
         judul("Rata-rata Indikator per Klaster")
@@ -543,10 +479,10 @@ elif halaman == "🔵 Visualisasi PCA":
         with kartu("var"):
             judul("Varians yang Dijelaskan")
             st.markdown(kpi("📈", "PC1", f"{var['PC1'].iloc[0]:.2f}%",
-                            "Komponen utama pertama", "#0EA5E9"), unsafe_allow_html=True)
+                            "Komponen utama pertama", "#6366F1"), unsafe_allow_html=True)
             st.write("")
             st.markdown(kpi("📉", "PC2", f"{var['PC2'].iloc[0]:.2f}%",
-                            "Komponen utama kedua", "#14B8A6"), unsafe_allow_html=True)
+                            "Komponen utama kedua", "#10B981"), unsafe_allow_html=True)
             st.caption("Semakin dekat dua titik, semakin mirip karakteristik wilayahnya.")
 
 # ================================================================== HALAMAN: DBI
@@ -555,7 +491,7 @@ elif halaman == "📉 Evaluasi DBI":
     kiri, kanan = st.columns([2, 1])
     with kiri:
         with kartu("dbi"):
-            judul("Nilai DBI menurut K", "Titik oranye = K optimal, belah ketupat = K terpilih")
+            judul("Nilai DBI menurut K", "Titik kuning = K optimal, belah ketupat = K terpilih")
             st.plotly_chart(fig_dbi(430), use_container_width=True)
     with kanan:
         with kartu("dbi_tabel"):
