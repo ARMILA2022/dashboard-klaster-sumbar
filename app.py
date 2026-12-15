@@ -586,7 +586,7 @@ def kartu_menu(kode):
     """Satu kartu menu (dipanggil di dalam kolom). Peta = tombol utama + penanda."""
     nama, desk = MENU[kode]
     utama = kode == "profil"
-    badge = '<span class="badge">Mulai di sini</span>' if utama else ""
+    badge = ""
     with kartu(f"nav_{kode}"):
         st.markdown(
             f'<div class="nav-top"><div class="nav-ic">{svg(kode)}</div>{badge}</div>'
