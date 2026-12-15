@@ -48,7 +48,7 @@ MENU = {
     "pca": ("Visualisasi PCA", "Posisi wilayah pada dua komponen utama."),
     "dbi": ("Evaluasi DBI", "Penentuan jumlah klaster terbaik."),
 }
-MENU_HASIL = ["peta", "profil", "data"]     # kelompok "Hasil"
+MENU_HASIL = ["profil", "peta", "data"]     # kelompok "Hasil"
 MENU_METODE = ["pca", "dbi"]                # kelompok "Metode"
 
 # Ikon garis satu warna (SVG)
@@ -120,9 +120,7 @@ st.markdown(
         pointer-events:none;
     }
     .hero-box > * {position:relative; z-index:1;}
-    .hero-grid {display:grid; grid-template-columns:1.25fr 1fr; gap:40px; align-items:center;}
     @media (max-width:900px) {
-        .hero-grid {grid-template-columns:1fr; gap:28px;}
         div.hero-box h1.hero-h {font-size:2.3rem !important;}
         .hero-box {padding:32px 24px;}
     }
@@ -587,7 +585,7 @@ def peringatan_peta():
 def kartu_menu(kode):
     """Satu kartu menu (dipanggil di dalam kolom). Peta = tombol utama + penanda."""
     nama, desk = MENU[kode]
-    utama = kode == "peta"
+    utama = kode == "profil"
     badge = '<span class="badge">Mulai di sini</span>' if utama else ""
     with kartu(f"nav_{kode}"):
         st.markdown(
@@ -604,11 +602,6 @@ out.insert(0, "Klaster", klaster)
 # ================================================================== BERANDA (MENU UTAMA)
 if halaman == BERANDA:
     dbi_txt = f"{dbi_k:.4f}".replace(".", ",")
-    ringkasan = "".join(
-        f'<div class="res-i"><span class="res-d" style="background:{WARNA[c-1]}"></span>'
-        f'<div class="res-n"><b>{nama_klaster[c]}</b><span>Klaster {c}</span></div>'
-        f'<div class="res-v">{int((klaster == c).sum())}<small> wilayah</small></div></div>'
-        for c in ORDE)
     st.markdown(
         f"""
 <div class="hero-box">
@@ -623,7 +616,6 @@ if halaman == BERANDA:
 <div class="stat"><div class="hs-v">{dbi_txt}</div><div class="hs-l">Nilai DBI<span class="hs-h">makin kecil makin baik</span></div></div>
 </div>
 </div>
-<div class="res"><div class="res-t">Ringkasan hasil</div>{ringkasan}</div>
 </div>
 </div>
 <div class="temuan"><b>Temuan utama:</b> {kalimat_temuan()}</div>
