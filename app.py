@@ -680,8 +680,8 @@ elif halaman == "profil":
         chips = "".join(f'<span class="chip">{nm}</span>' for nm in klaster[klaster == c].index)
         catatan = ""
         if n == 1:
-            catatan = ('<div class="pk-note">Hanya 1 wilayah, jadi ini berdiri sendiri (pencilan) '
-                       'dan bukan kelompok. Tafsirkan dengan hati-hati.</div>')
+            catatan = ('<div class="pk-note">Wilayah ini berbeda jauh dari yang lain, '
+                       'sehingga membentuk klaster sendiri.</div>')
         kartu_html += (
             f'<div class="pk" style="--acc:{WARNA[c-1]}">'
             f'<div class="pk-h"><span class="dot"></span>Klaster {c}</div>'
